@@ -7,106 +7,138 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TestShot">
-<meta name="theme-color" content="#0f1113">
+<meta name="theme-color" content="#0b0c0d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <title>TestShot 뷰파인더</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 촬영 현장 카메라 앱. 어둡고 정확하게.
-   IDEA: 디렉터스 뷰파인더 — 실시간 폰 화면을 실제 카메라·렌즈 화각으로 잘라 보여준다.
-   PICTURE: 라이브 화면 + 빨간 프레임라인 + HUD.
-   COLOUR and TYPE: 흑연 바탕, 흰 글자, 탈리 레드. Barlow Condensed 숫자 + IBM Plex Sans KR.
-   LAYOUT: 세로는 화면-셔터-설정 순, 가로는 화면 왼쪽 설정 오른쪽. */
-:root{color-scheme:dark;--bg:#0f1113;--ink:#eef0ee;--mute:#99a1a6;--line:#2b3035;--field:#191c20;--red:#ff3b30}
+/* VOICE: 촬영 현장의 카메라 모니터. 조용하고 정확하게.
+   IDEA: 시네 카메라 모니터 OSD — 화면 위아래 상태 칸을 눌러 바로 값을 바꾼다.
+   PICTURE: 라이브 뷰 + 빨간 프레임라인, 그 둘레의 OSD 칸들.
+   COLOUR and TYPE: 거의 검정, 흰 값, 회색 라벨, 탈리 레드 하나. Barlow Condensed + IBM Plex Sans KR.
+   LAYOUT: 세로는 OSD-화면-OSD-셔터, 가로는 화면 왼쪽 OSD·셔터 오른쪽. 스크롤 없음. */
+:root{color-scheme:dark;--bg:#0b0c0d;--ink:#f2f3f1;--mute:#8b9298;--line:#24282c;--cell:#131517;--red:#ff3b30}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px}
-.top b{font:600 26px "Barlow Condensed",sans-serif;letter-spacing:.02em}
-.top b i{font-style:normal;color:var(--red)}
-.tabs{display:flex;gap:4px}
-.tabs a{color:var(--mute);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
-.tabs a[aria-current]{color:var(--ink);background:var(--field)}
-.main{display:grid;gap:16px;padding:0 12px 24px}
-.stage{display:grid;gap:10px;justify-items:center}
-.vp{position:relative;width:min(100%,calc(64dvh * var(--ar,1.9)));aspect-ratio:var(--ar,1.9);overflow:hidden;border-radius:8px;
- background:#16191c repeating-linear-gradient(135deg,#ffffff08 0 12px,transparent 12px 32px)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "IBM Plex Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+.app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;gap:8px}
+.logo{font:600 22px "Barlow Condensed",sans-serif;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.live{display:inline-flex;align-items:center;gap:5px;font:500 14px "Barlow Condensed",sans-serif;color:var(--mute)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#555}
+.live.on{color:var(--ink)}.live.on::before{background:var(--red);box-shadow:0 0 8px var(--red)}
+.top a{color:var(--mute);text-decoration:none;font-size:14px;min-height:44px;display:flex;align-items:center;padding:0 6px}
+.osd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fd{all:unset;cursor:pointer;display:grid;align-content:center;gap:1px;padding:6px 12px;min-height:52px;border-right:1px solid var(--line)}
+.fd:last-child{border-right:0}
+.fd small{font-size:13px;color:var(--mute)}
+.fd span{font:600 20px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd.big span{font-size:30px}
+.fd:active{background:var(--cell)}
+.fd:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.stage{position:relative;display:grid;place-items:center;overflow:hidden;padding:8px}
+.vp{position:relative;overflow:hidden;background:#141618 repeating-linear-gradient(135deg,#ffffff07 0 10px,transparent 10px 28px)}
 .vp video,.vp img{position:absolute;display:block;max-width:none}
 .fl{position:absolute;border:2px solid var(--red);pointer-events:none}
-.fl.dim{box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
-.tag{position:absolute;right:0;bottom:0;background:var(--red);color:#fff;font:600 14px/1 "Barlow Condensed",sans-serif;padding:5px 8px}
-.hud{position:absolute;top:8px;font:600 15px/1.25 "Barlow Condensed",sans-serif;text-shadow:0 1px 3px #000;pointer-events:none}
-.hud.l{left:10px}.hud.r{right:10px;text-align:right}
-.hud big{font-size:26px;display:block}
-.cross{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px;pointer-events:none;opacity:.6;
- background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat}
-.start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:16px;background:#0f1113cc}
-.start p{margin:0;color:var(--mute);font-size:14px;max-width:34ch}
-.strip{width:100%;max-width:min(100%,calc(64dvh * var(--ar,1.9)));font:500 15px "Barlow Condensed",sans-serif;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-variant-numeric:tabular-nums}
-.strip b{color:var(--ink);font-weight:600}
-.shoot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;max-width:520px;gap:10px}
-.shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:var(--red);box-shadow:inset 0 0 0 4px var(--bg);cursor:pointer}
-.shutter:active{transform:scale(.94)}
-.shutter:disabled{opacity:.4}
-.ghost{font:inherit;font-size:14px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-decoration:none}
-.shoot .ghost:first-child{justify-self:start}.shoot .ghost:last-child{justify-self:end}
-.btn{font:600 16px "IBM Plex Sans KR",sans-serif;min-height:48px;padding:10px 20px;border-radius:12px;border:0;background:var(--red);color:#fff;cursor:pointer}
+.fl.dim{box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
+.tag{position:absolute;right:-2px;bottom:-2px;background:var(--red);color:#fff;font:600 14px/1 "Barlow Condensed",sans-serif;padding:5px 7px}
+.cross{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;opacity:.55;pointer-events:none;
+ background:linear-gradient(#fff,#fff) center/1.5px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 1.5px no-repeat}
+.hud{position:absolute;top:6px;font:600 15px/1.2 "Barlow Condensed",sans-serif;text-shadow:0 1px 3px #000;pointer-events:none}
+.hud.l{left:8px}.hud.r{right:8px;text-align:right}
+.start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:16px;text-align:center;background:#0b0c0dd9}
+.start p{margin:0;color:var(--mute);font-size:14px;max-width:32ch}
+.btn{font:600 16px "IBM Plex Sans KR",sans-serif;min-height:48px;padding:10px 22px;border-radius:999px;border:0;background:var(--red);color:#fff;cursor:pointer}
+.ctl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 18px 12px;gap:12px}
+.round{all:unset;cursor:pointer;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--cell);display:grid;place-items:center;font:600 15px "Barlow Condensed",sans-serif;color:var(--ink);overflow:hidden;position:relative}
+.round img{width:100%;height:100%;object-fit:cover}
+.round b{position:absolute;right:2px;top:2px;background:var(--red);border-radius:999px;font-size:12px;padding:0 5px;line-height:16px}
+.round:focus-visible,.shutter:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.ctl .l{justify-self:start;display:flex;gap:10px}.ctl .r{justify-self:end;display:flex;gap:10px}
+.shutter{width:74px;height:74px;border-radius:50%;border:3px solid #fff;background:var(--red);box-shadow:inset 0 0 0 4px var(--bg);cursor:pointer}
+.shutter:active{transform:scale(.93)}.shutter:disabled{opacity:.35}
 .vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.warn{width:100%;max-width:640px;padding:10px 12px;border-radius:10px;border:1px solid #ff3b3066;background:#ff3b301a;font-size:14px}
-.panel{display:grid;gap:18px;max-width:640px;width:100%;margin:0 auto}
-.f{display:grid;gap:8px}
-.f>label,.lab{font-weight:600;font-size:15px}
-.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
-.seg{display:flex;gap:4px;flex-wrap:wrap}
-.seg button{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;min-height:44px;padding:6px 12px;flex:1 1 auto}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.seg.chips button{flex:0 0 auto;min-width:52px;font:600 18px "Barlow Condensed",sans-serif}
-select,input{font:inherit;font-size:16px;width:100%;height:48px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;padding:0 12px}
+.toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;max-width:90%;text-align:center}
+/* sheet */
+.scrim{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:620px;max-height:82dvh;overflow:auto;background:#151719;border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom) + 18px);display:grid;gap:14px;align-content:start}
+.grab{width:40px;height:4px;border-radius:2px;background:#3a3f44;margin:4px auto 0}
+.sh{display:flex;justify-content:space-between;align-items:center}
+.sh h2{margin:0;font-size:18px}
+.x{all:unset;cursor:pointer;color:var(--mute);min-height:44px;padding:0 6px;display:flex;align-items:center}
+.list{display:grid;gap:6px}
+.opt{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--cell);border:1px solid var(--line);min-height:28px}
+.opt span{font-weight:600}.opt em{font-style:normal;color:var(--mute);font-size:14px;text-align:right;white-space:nowrap}
+.opt[aria-pressed=true]{border-color:var(--red);background:#2a1513}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;cursor:pointer;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--cell);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font:600 19px "Barlow Condensed",sans-serif}
+.chip.k{font:500 15px "IBM Plex Sans KR",sans-serif}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt:focus-visible,.chip:focus-visible,.x:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.lab{font-size:13px;color:var(--mute);margin:2px 0 -6px}
+.row{display:flex;gap:8px;align-items:center}
+.row span{color:var(--mute);flex:none}
+input,select{font:inherit;font-size:16px;width:100%;height:48px;border:1px solid var(--line);background:var(--cell);color:var(--ink);border-radius:12px;padding:0 12px;-webkit-user-select:text;user-select:text}
 input.num{font:600 22px "Barlow Condensed",sans-serif;text-align:center}
-.st{display:flex;gap:6px;align-items:center}
-.st .b{width:48px;height:48px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:600 22px/1 system-ui;cursor:pointer}
-.st span{color:var(--mute);flex:none}
+.step{all:unset;cursor:pointer;width:48px;height:48px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--cell);display:grid;place-items:center;font:600 22px system-ui}
 .hint{font-size:13px;color:var(--mute);margin:0}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-h2{font-size:20px;margin:8px 0 0}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.gal figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--field)}
-.gal img{display:block;width:100%;height:auto}
-.gal figcaption{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);padding:2px 2px 2px 8px;gap:4px}
-.gal figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gal figcaption button{font:inherit;font-size:13px;border:0;background:none;color:var(--ink);min-height:40px;padding:0 8px;cursor:pointer}
-.gal figcaption button.x{color:var(--red)}
-.sheet{position:fixed;inset:0;background:#000d;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);z-index:10}
-.sheet[hidden]{display:none}
-.sheet .in{display:grid;gap:12px;max-width:1100px;width:100%;justify-items:center}
-.sheet img{max-width:100%;max-height:72dvh;border-radius:6px;-webkit-touch-callout:default}
-.sheet .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.foot{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
-.foot p{margin:0 0 6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gal figure{margin:0;border-radius:10px;overflow:hidden;background:var(--cell);border:1px solid var(--line)}
+.gal img{display:block;width:100%}
+.gal figcaption{display:flex;align-items:center;font-size:12px;color:var(--mute);padding-left:8px}
+.gal figcaption span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gal figcaption button{all:unset;cursor:pointer;min-height:40px;padding:0 8px;font-size:13px;color:var(--ink)}
+.gal figcaption button.del{color:var(--red)}
+.res{display:grid;gap:12px;justify-items:center}
+.res img{max-width:100%;max-height:60dvh;border-radius:6px;-webkit-touch-callout:default;-webkit-user-select:auto}
 [hidden]{display:none!important}
-@media (orientation:landscape) and (max-height:600px){
- .main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
- .stage{position:sticky;top:8px}
- .vp{width:min(100%,calc((100dvh - 150px) * var(--ar,1.9)))}
- .strip{max-width:min(100%,calc((100dvh - 150px) * var(--ar,1.9)))}
- .panel{max-height:calc(100dvh - 70px);overflow:auto;padding-right:4px}
- .top{padding:4px 12px}
+@media (orientation:landscape) and (max-height:620px){
+ .app{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) auto;column-gap:0}
+ .top{grid-column:1/-1;padding:2px 12px}
+ .stage{grid-row:2/4;grid-column:1}
+ .side{grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr 1fr;align-content:start;border-left:1px solid var(--line)}
+ .osd{display:contents}
+ .side .fd{border-right:0;border-bottom:1px solid var(--line);min-height:48px}
+ .side .fd:nth-child(odd){border-right:1px solid var(--line)}
+ .ctl{grid-column:2;grid-row:3;border-left:1px solid var(--line);grid-template-columns:repeat(4,48px);justify-content:space-evenly;row-gap:8px;padding:8px 10px}
+ .ctl .l,.ctl .r{display:contents}
+ .ctl .round{width:48px;height:48px}
+ .shutter{grid-row:1;grid-column:1/-1;justify-self:center;width:66px;height:66px}
+ .side .fd{min-height:44px;padding:4px 12px}
+ .fd.big span{font-size:24px}
+ .scrim{align-items:stretch;justify-content:flex-end}
+ .sheet{max-height:none;height:100%;width:min(420px,100%);border-radius:18px 0 0 18px;border-top:0;border-left:1px solid var(--line);padding-top:calc(env(safe-area-inset-top) + 8px)}
+ .grab{display:none}
 }
+@media (orientation:portrait),(min-height:621px){.side{display:contents}.top{grid-row:1}#osdTop{grid-row:2}.stage{grid-row:3}#osdBot{grid-row:4}.ctl{grid-row:5}}
 @media(prefers-reduced-motion:reduce){.shutter:active{transform:none}}
 </style>
 </head>
 <body>
-<header class="top">
-  <b>TEST<i>●</i>SHOT</b>
-  <nav class="tabs"><a href="index.html" aria-current="page">뷰파인더</a><a href="calc.html">노출 계산기</a></nav>
-</header>
+<div class="app">
+  <header class="top">
+    <div class="logo">TEST SHOT <span class="live" id="live">LIVE</span></div>
+    <a href="calc.html">노출 계산기 →</a>
+  </header>
 
-<main class="main">
-  <section class="stage">
+  <div class="side">
+    <div class="osd" id="osdTop">
+      <button class="fd" data-open="cam"><small>카메라</small><span id="f-cam"></span></button>
+      <button class="fd" data-open="mode"><small>포맷</small><span id="f-mode"></span></button>
+      <button class="fd" data-open="codec"><small>코덱 · fps</small><span id="f-codec"></span></button>
+    </div>
+    <div class="osd" id="osdBot">
+      <button class="fd big" data-open="lens"><small>렌즈</small><span id="f-lens"></span></button>
+      <button class="fd" data-open="ratio"><small>비율</small><span id="f-ratio"></span></button>
+      <button class="fd" data-open="phone"><small>폰 렌즈</small><span id="f-phone"></span></button>
+    </div>
+  </div>
+
+  <main class="stage" id="stage">
     <div class="vp" id="vp">
       <video id="v" playsinline muted autoplay hidden></video>
       <img id="still" alt="불러온 사진" hidden>
@@ -114,61 +146,28 @@ h2{font-size:20px;margin:8px 0 0}
       <div class="fl" id="fl"><span class="tag" id="tag"></span></div>
       <div class="hud l" id="hudL"></div>
       <div class="hud r" id="hudR"></div>
-      <div class="start" id="start">
+      <div class="start" id="start" hidden>
         <button class="btn" id="go">카메라 켜기</button>
-        <p>카메라와 기울기 센서 권한을 물어보면 허용해 주세요. 폰을 가로로 들고 쓰는 게 좋아요.</p>
+        <p id="startMsg">카메라 권한을 허용해 주세요.</p>
       </div>
     </div>
-    <div class="strip" id="strip"></div>
-    <div class="shoot">
-      <label class="ghost">사진 불러오기<input class="vis" id="pick" type="file" accept="image/*"></label>
-      <button class="shutter" id="shutter" aria-label="테스트샷 찍기" disabled></button>
-      <a class="ghost" href="#gal">보관함 <span id="cnt">0</span></a>
+    <div class="toast" id="toast" hidden></div>
+  </main>
+
+  <div class="ctl">
+    <div class="l">
+      <button class="round" id="galBtn" aria-label="보관함"><span id="galThumb">0</span></button>
+      <label class="round" aria-label="사진 불러오기">사진<input class="vis" id="pick" type="file" accept="image/*"></label>
     </div>
-    <div id="warn" style="width:100%;display:grid;justify-items:center;gap:6px"></div>
-  </section>
-
-  <section class="panel">
-    <div class="f" data-src="live"><label for="dev">폰 카메라 렌즈</label>
-      <select id="dev"><option value="">카메라를 켜면 목록이 나와요</option></select></div>
-    <div class="f" data-src="photo"><span class="lab">불러온 사진의 폰 배율</span>
-      <div class="seg" id="pz"></div>
-      <button class="ghost" id="backLive">라이브 화면으로 돌아가기</button></div>
-    <div class="f"><label for="peq">폰 렌즈 환산 초점거리</label>
-      <div class="st"><input id="peq" class="num" type="number" inputmode="decimal" step="any"><span>mm</span></div>
-      <p class="hint">초광각 13 · 메인 24(15 Pro 이후)/26 · 망원 77(3x)/120(5x). 실제와 화각이 다르면 이 숫자로 맞추세요. 렌즈별로 기억돼요.</p></div>
-
-    <div class="f"><span class="lab">카메라</span><div class="seg" id="cams"></div></div>
-    <div class="f"><label for="mode">촬영 포맷 (해상도·센서 영역)</label><select id="mode"></select></div>
-    <div class="two">
-      <div class="f"><label for="codec">코덱</label><select id="codec"></select></div>
-      <div class="f"><label for="fps">프레임레이트</label><input id="fps" class="num" type="number" inputmode="decimal" step="any"></div>
+    <button class="shutter" id="shutter" aria-label="테스트샷 찍기" disabled></button>
+    <div class="r">
+      <button class="round" data-open="memo" aria-label="씬 메모">S#</button>
+      <button class="round" data-open="more" aria-label="정보">i</button>
     </div>
-    <div class="f"><label for="flen">렌즈 초점거리</label>
-      <div class="st"><button class="b" data-fl="-1" aria-label="초점거리 줄이기">−</button><input id="flen" class="num" type="number" inputmode="decimal" step="any"><span>mm</span><button class="b" data-fl="1" aria-label="초점거리 늘리기">+</button></div>
-      <div class="seg chips" id="flc"></div></div>
-    <div class="f"><label for="lens">렌즈 이름 (선택)</label><input id="lens" type="text" maxlength="40" placeholder="예: Zeiss Super Speeds"></div>
-    <div class="f"><span class="lab">화면 비율 (프레임라인)</span><div class="seg" id="ratios"></div></div>
-    <div class="f"><label for="memo">씬·컷 메모 (선택)</label><input id="memo" type="text" maxlength="40" placeholder="예: S#12 C3 거실 와이드"></div>
-
-    <h2 id="gal">보관함</h2>
-    <div class="gal" id="galList"></div>
-    <p class="hint" id="galHint">찍은 테스트샷은 이 폰의 앱 안에 저장돼요. 사진 앱에 남기려면 ‘저장·공유’를 누르세요.</p>
-
-    <div class="foot">
-      <p>화각 = 2 × atan(센서 치수 ÷ (2 × 초점거리)). RED·ARRI 포맷은 제조사 공개 수치, ≈ 표시는 크롭 배율로 계산한 근사값이에요.</p>
-      <p>기울기는 폰 센서 기준이고, 방위는 참고용이에요. 홈 화면에 추가하면 앱처럼 쓰고 오프라인에서도 열려요: 사파리 공유 버튼 → 홈 화면에 추가.</p>
-    </div>
-  </section>
-</main>
-
-<div class="sheet" id="sheet" hidden>
-  <div class="in">
-    <img id="shot" alt="찍은 테스트샷">
-    <div class="row"><button class="btn" id="share">저장·공유</button><button class="ghost" id="close">닫기</button></div>
-    <p class="hint">공유 창에서 ‘이미지 저장’을 누르면 사진 앱에 들어가요. 이미지를 길게 눌러 저장해도 돼요.</p>
   </div>
 </div>
+
+<div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script>
 {
@@ -185,7 +184,7 @@ const CAMS={
   {n:'2.8K S35 16:9',r:'2880×1620',w:23.76,h:13.37}]},
  fx6:{name:'Sony FX6',s:'FX6',codecs:['XAVC-I','XAVC-L','RAW (SDI 출력)'],modes:[
   {n:'FF 4K UHD 1–60p',r:'3840×2160',w:35.6,h:20.03,a:1},{n:'FF DCI 4K (약 5% 크롭)',r:'4096×2160',w:33.9,h:17.88,a:1},
-  {n:'FF 4K UHD 100/120p (약 10% 크롭)',r:'3840×2160',w:32.4,h:18.23,a:1},{n:'FF Full HD',r:'1920×1080',w:35.6,h:20.03,a:1},
+  {n:'FF 4K 100/120p (약 10% 크롭)',r:'3840×2160',w:32.4,h:18.23,a:1},{n:'FF Full HD',r:'1920×1080',w:35.6,h:20.03,a:1},
   {n:'S35 Full HD (1.5x)',r:'1920×1080',w:23.7,h:13.33,a:1}]},
  fx3:{name:'Sony FX3',s:'FX3',codecs:['XAVC S-I','XAVC HS','XAVC S','RAW (HDMI 출력)'],modes:[
   {n:'FF 4K UHD 1–60p',r:'3840×2160',w:35.6,h:20.03,a:1},{n:'FF DCI 4K',r:'4096×2160',w:35.6,h:18.78,a:1},
@@ -196,55 +195,69 @@ const CAMS={
   {n:'4K DCI (7K 오버샘플)',r:'4096×2160',w:36.0,h:18.99,a:1},{n:'4K UHD (7K 오버샘플)',r:'3840×2160',w:36.0,h:20.25,a:1},
   {n:'2K 180p (1.13x 크롭)',r:'2048×1080',w:31.9,h:16.82,a:1},{n:'4K UHD 1.6x 크롭',r:'3840×2160',w:22.5,h:12.66,a:1}]}
 };
+const PHONES={
+ iphone:{name:'아이폰',models:[
+  ['iPhone 17 Pro / Pro Max',[['uw',13],['w',24],['t',100]]],['iPhone 17',[['uw',13],['w',26]]],['iPhone Air',[['w',26]]],
+  ['iPhone 16 Pro / Pro Max',[['uw',13],['w',24],['t',120]]],['iPhone 16 / 16 Plus',[['uw',13],['w',26]]],['iPhone 16e',[['w',26]]],
+  ['iPhone 15 Pro Max',[['uw',13],['w',24],['t',120]]],['iPhone 15 Pro',[['uw',13],['w',24],['t',77]]],['iPhone 15 / 15 Plus',[['uw',13],['w',26]]],
+  ['iPhone 14 Pro / Pro Max',[['uw',13],['w',24],['t',77]]],['iPhone 13 Pro / Pro Max',[['uw',13],['w',26],['t',77]]],['iPhone 13 · 14',[['uw',13],['w',26]]]]},
+ galaxy:{name:'갤럭시',models:[
+  ['Galaxy S25 Ultra',[['uw',13],['w',23],['t',67],['t',111]]],['Galaxy S25 / S25+',[['uw',13],['w',24],['t',67]]],
+  ['Galaxy S24 Ultra',[['uw',13],['w',23],['t',67],['t',111]]],['Galaxy S24 / S24+',[['uw',13],['w',24],['t',67]]],
+  ['기타 갤럭시 (근사)',[['uw',13],['w',24]]]]},
+ ipad:{name:'아이패드',approx:1,models:[
+  ['iPad Pro (M4 · M5)',[['w',29]]],['iPad Pro (2020–2022)',[['uw',14],['w',29]]],['iPad Air · iPad · mini',[['w',29]]]]}
+};
 const RATIOS=[['full','포맷 전체'],['2.39','2.39:1'],['2','2:1'],['1.85','1.85:1'],['1.896','17:9'],['1.778','16:9'],['1.333','4:3'],['1','1:1'],['0.8','4:5'],['0.5625','9:16']];
-const FLS=[14,18,21,25,35,50,65,85,100,135];
-const PZ=[['13','0.5x'],['24','1x (24)'],['26','1x (26)'],['48','2x'],['77','3x'],['120','5x']];
-const DEF={cam:'komodo',mode:0,codec:0,fps:24,fl:18,lens:'',ratio:'full',memo:'',dev:'',eq:{},peqPhoto:24};
+const FLS=[12,14,16,18,21,24,25,28,32,35,40,50,65,75,85,100,135];
+const FPSS=[23.976,24,25,29.97,30,48,50,59.94,60,120];
+const DEF={cam:'komodo',mode:0,codec:0,fps:24,fl:18,lens:'',ratio:'full',memo:'',brand:'iphone',model:0,lk:1,peq:24,dev:''};
 let P={...DEF};
-try{const s=JSON.parse(localStorage.getItem('testshot-app')||'null');if(s)P={...DEF,...s}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('testshot-v2')||'null');if(s)P={...DEF,...s}}catch(e){}
 const $=id=>document.getElementById(id);
-const save=()=>{try{localStorage.setItem('testshot-app',JSON.stringify(P))}catch(e){}};
+const save=()=>{try{localStorage.setItem('testshot-v2',JSON.stringify(P))}catch(e){}};
 const ok=v=>typeof v==='number'&&isFinite(v)&&v>0;
 const deg=(s,f)=>2*Math.atan(s/(2*f))*180/Math.PI;
 const pad=n=>String(n).padStart(2,'0');
 const stamp=d=>`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DIRS=['N','NE','E','SE','S','SW','W','NW'];
-let srcMode='none',stream=null,devLabel='',photo=null,photoAt=null,tilt=null,head=null,raf=0,galUrls=[];
 const V=$('v'),ST=$('still');
+let lastWarn='',src='none',stream=null,photo=null,photoAt=null,tilt=null,head=null,raf=0,toastT=0,oriOn=false;
 
 const cam=()=>CAMS[P.cam]||CAMS.komodo;
 const mode=()=>cam().modes[P.mode]||cam().modes[0];
 const fl=()=>ok(P.fl)?P.fl:50;
+const peq=()=>ok(P.peq)?P.peq:24;
 const ratioLabel=()=>(RATIOS.find(r=>r[0]===P.ratio)||RATIOS[0])[1];
-function guessEq(l){l=l||'';if(/ultra|초광각/i.test(l))return 13;if(/tele|망원/i.test(l))return 77;return 24}
-function peq(){if(srcMode==='photo')return ok(P.peqPhoto)?P.peqPhoto:24;const v=P.eq[devLabel];return ok(v)?v:guessEq(devLabel)}
-function srcSize(){if(srcMode==='live')return[V.videoWidth,V.videoHeight];if(srcMode==='photo'&&photo)return[photo.naturalWidth,photo.naturalHeight];return[0,0]}
+const brand=()=>PHONES[P.brand]||PHONES.iphone;
+const model=()=>brand().models[P.model]||brand().models[0];
+function lensName(kind,mm,w){if(kind==='uw')return'0.5x 초광각';if(kind==='w')return'1x 메인';return`${Math.round(mm/(w||24)*10)/10}x 망원`}
+function toast(t,ms){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,ms||2600)}
+function srcSize(){if(src==='live')return[V.videoWidth,V.videoHeight];if(src==='photo'&&photo)return[photo.naturalWidth,photo.naturalHeight];return[0,0]}
 
-/* ---------- live layout ---------- */
+/* ---------- view ---------- */
+function osd(){
+  const m=mode(),c=cam();
+  $('f-cam').textContent=c.s;$('f-mode').textContent=m.n.replace(/ \(.*\)/,'');
+  $('f-codec').textContent=`${(c.codecs[P.codec]||c.codecs[0]).replace('REDCODE ','R ')} · ${ok(P.fps)?P.fps:24}`;
+  $('f-lens').textContent=`${Math.round(fl()*10)/10}mm`;$('f-ratio').textContent=ratioLabel();
+  const ls=model()[1],x=ls[P.lk]||ls[0],w=(ls.find(y=>y[0]==='w')||[0,24])[1];$('f-phone').textContent=`${lensName(x[0],x[1],w).split(' ')[0]} · ${peq()}mm`;
+}
 function layout(){
-  const m=mode(),f=fl();
-  $('vp').style.setProperty('--ar',m.w/m.h);$('strip').style.setProperty('--ar',m.w/m.h);
-  const vp=$('vp'),cw=vp.clientWidth,ch=vp.clientHeight;
-  const [sw,sh]=srcSize();const el=srcMode==='photo'?ST:V;
-  let missing=false,portrait=false;
-  if(sw&&sh&&cw){
-    const ppm=Math.max(sw,sh)/34.62,cropW=peq()*m.w/f*ppm,s=cw/cropW,dw=sw*s,dh=sh*s,l=(cw-dw)/2,t=(ch-dh)/2;
-    Object.assign(el.style,{width:dw+'px',height:dh+'px',left:l+'px',top:t+'px'});
-    missing=l>1||t>1;portrait=sh>sw;
-  }
-  const r=+P.ratio,fr=m.w/m.h,F=$('fl');
+  const m=mode(),f=fl(),ar=m.w/m.h,st=$('stage'),vp=$('vp');
+  const bw=st.clientWidth-16,bh=st.clientHeight-16;let w=Math.min(bw,bh*ar);if(w<40)w=Math.max(40,bw);
+  vp.style.width=w+'px';vp.style.height=w/ar+'px';
+  const cw=w,ch=w/ar,[sw,sh]=srcSize(),el=src==='photo'?ST:V;let missing=false,portrait=false;
+  if(sw&&sh){const ppm=Math.max(sw,sh)/34.62,s=cw/(peq()*m.w/f*ppm),dw=sw*s,dh=sh*s,l=(cw-dw)/2,t=(ch-dh)/2;
+    Object.assign(el.style,{width:dw+'px',height:dh+'px',left:l+'px',top:t+'px'});missing=l>1||t>1;portrait=sh>sw}
+  const F=$('fl');
   if(P.ratio==='full'){Object.assign(F.style,{left:'0',top:'0',width:'100%',height:'100%'});F.classList.remove('dim');$('tag').hidden=true}
-  else{let fw=100,fh=100;if(r>fr)fh=fr/r*100;else fw=r/fr*100;
+  else{const r=+P.ratio;let fw=100,fh=100;if(r>ar)fh=ar/r*100;else fw=r/ar*100;
     Object.assign(F.style,{left:(100-fw)/2+'%',top:(100-fh)/2+'%',width:fw+'%',height:fh+'%'});F.classList.add('dim');$('tag').hidden=false;$('tag').textContent=ratioLabel()}
-  const H=deg(m.w,f),Vv=deg(m.h,f),D=deg(Math.hypot(m.w,m.h),f);
-  $('hudL').innerHTML=`${cam().s} · ${m.n}<big>${Math.round(f*10)/10}mm</big>`;
-  $('strip').innerHTML=`<span>H <b>${H.toFixed(1)}°</b> V <b>${Vv.toFixed(1)}°</b> D <b>${D.toFixed(1)}°</b></span><span>${m.r}${m.a?' ≈':''}</span><span>${cam().codecs[P.codec]||cam().codecs[0]} · ${ok(P.fps)?P.fps:24}fps</span><span>폰 ${peq()}mm 기준</span>`;
-  const w=[];
-  if(missing)w.push(`이 렌즈는 폰 ${peq()}mm보다 넓어서 가장자리가 비어요. ${peq()>14?'초광각(0.5x) 렌즈를 고르면 더 넓게 보여요.':'더 넓은 화각은 폰으로 담을 수 없어요.'}`);
-  if(portrait&&srcMode!=='none')w.push('폰을 가로로 돌리면 화면을 더 넓게 쓸 수 있어요.');
-  $('warn').innerHTML=w.map(t=>`<div class="warn">${t}</div>`).join('');
-  document.querySelectorAll('[data-src]').forEach(e=>e.hidden=e.dataset.src!==(srcMode==='photo'?'photo':'live'));
-  $('peq').value=peq();
+  $('hudL').textContent=`H ${deg(m.w,f).toFixed(1)}° V ${deg(m.h,f).toFixed(1)}°`;
+  osd();
+  const wn=src==='none'?'':missing?'m':portrait?'p':'';if(wn!==lastWarn){lastWarn=wn;if(wn==='m')toast(`이 렌즈는 폰 ${peq()}mm보다 넓어서 가장자리가 비어요${peq()>14?' · 폰 렌즈를 0.5x로 바꿔보세요':''}`);else if(wn==='p')toast('폰을 가로로 돌리면 더 넓게 보여요')}
 }
 
 /* ---------- sensors ---------- */
@@ -253,106 +266,98 @@ function onOri(e){
   const b=e.beta*Math.PI/180,g=(e.gamma||0)*Math.PI/180;
   tilt=Math.asin(Math.max(-1,Math.min(1,-Math.cos(b)*Math.cos(g))))*180/Math.PI;
   let h=null;
-  if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0){
-    const a=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=(e.webkitCompassHeading+a+360)%360}
+  if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0){const a=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=(e.webkitCompassHeading+a+360)%360}
   else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;
   head=h;
-  if(!raf)raf=requestAnimationFrame(()=>{raf=0;$('hudR').innerHTML=hudR()});
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;$('hudR').innerHTML=`TILT ${tilt>0?'+':''}${Math.round(tilt)}°${head==null?'':`<br>${DIRS[Math.round(head/45)%8]} ${Math.round(head)}°`}`});
 }
-const hudR=()=>tilt==null?'':`TILT ${tilt>0?'+':''}${Math.round(tilt)}°${head==null?'':`<br>${DIRS[Math.round(head/45)%8]} ${Math.round(head)}°`}`;
+let asked=false;
 function sensors(){
-  try{
-    const D=window.DeviceOrientationEvent;
-    if(D&&typeof D.requestPermission==='function'){D.requestPermission().then(s=>{if(s==='granted')addEventListener('deviceorientation',onOri)}).catch(()=>{})}
-    else if(D)addEventListener('deviceorientation',onOri);
-  }catch(e){}
+  if(oriOn||asked)return;asked=true;
+  try{const D=window.DeviceOrientationEvent;
+    if(D&&typeof D.requestPermission==='function'){D.requestPermission().then(s=>{if(s==='granted'){oriOn=true;addEventListener('deviceorientation',onOri)}}).catch(()=>{})}
+    else if(D){oriOn=true;addEventListener('deviceorientation',onOri)}}catch(e){}
 }
+document.addEventListener('click',sensors,true);
 
 /* ---------- camera ---------- */
-async function startCam(id){
+const KIND={uw:/ultra|초광각|wide angle 0/i,t:/tele|망원/i,x:/front|전면|dual|triple|듀얼|트리플|facing front/i};
+async function devices(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){return[]}}
+async function pickDevice(kind){
+  const all=(await devices()).filter(d=>!KIND.x.test(d.label));if(!all.length)return null;
+  if(kind==='uw')return(all.find(d=>KIND.uw.test(d.label))||{}).deviceId||null;
+  if(kind==='t')return(all.find(d=>KIND.t.test(d.label))||{}).deviceId||null;
+  return(all.find(d=>!KIND.uw.test(d.label)&&!KIND.t.test(d.label))||{}).deviceId||null;
+}
+async function startCam(id,quiet){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showStart('이 브라우저에서는 카메라를 쓸 수 없어요. 사파리로 열어주세요.');return}
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  const v={width:{ideal:4032},height:{ideal:3024}};
-  if(id)v.deviceId={exact:id};else v.facingMode={ideal:'environment'};
+  const v={width:{ideal:4032},height:{ideal:3024}};if(id)v.deviceId={exact:id};else v.facingMode={ideal:'environment'};
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});
-    V.srcObject=stream;V.hidden=false;ST.hidden=true;srcMode='live';
-    const tr=stream.getVideoTracks()[0];devLabel=tr.label||'';
-    const st=tr.getSettings?tr.getSettings():{};if(st.deviceId){P.dev=st.deviceId;save()}
+    V.srcObject=stream;V.hidden=false;ST.hidden=true;src='live';
+    const tr=stream.getVideoTracks()[0],s=tr.getSettings?tr.getSettings():{};if(s.deviceId){P.dev=s.deviceId;save()}
+    tr.addEventListener('ended',()=>{if(src==='live')resume()});
     await V.play().catch(()=>{});
-    $('start').hidden=true;$('shutter').disabled=false;
-    await listDevs();layout();
+    $('start').hidden=true;$('shutter').disabled=false;$('live').classList.add('on');layout();
   }catch(err){
-    showStart(err&&err.name==='NotAllowedError'?'카메라 권한이 꺼져 있어요. 설정 → 사파리(또는 이 앱) → 카메라에서 허용한 뒤 다시 눌러주세요.':'카메라를 열지 못했어요. 다시 시도해 주세요.');
+    if(id&&err&&err.name==='OverconstrainedError'){P.dev='';save();return startCam(null,quiet)}
+    showStart(err&&err.name==='NotAllowedError'?'카메라 권한이 꺼져 있어요. 아이폰 설정 → 앱 → Safari → 카메라를 ‘허용’으로 바꾼 뒤 눌러주세요.':'카메라를 열지 못했어요. 눌러서 다시 시도해 주세요.');
   }
 }
-function showStart(msg){$('start').hidden=false;$('start').querySelector('p').textContent=msg}
-async function listDevs(){
-  try{
-    const all=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
-    let list=all.filter(d=>!/front|전면|dual|triple|듀얼|트리플/i.test(d.label));
-    if(!list.length)list=all;
-    const sel=$('dev');sel.textContent='';
-    list.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||`카메라 ${i+1}`;sel.append(o)});
-    const cur=stream&&stream.getVideoTracks()[0].getSettings().deviceId;if(cur)sel.value=cur;
-  }catch(e){}
-}
-$('go').addEventListener('click',()=>{sensors();startCam(P.dev||undefined)});
-$('dev').addEventListener('change',e=>startCam(e.target.value));
+function showStart(msg){$('start').hidden=false;$('startMsg').textContent=msg;$('live').classList.remove('on');$('shutter').disabled=src!=='photo'}
+async function resume(){if(document.hidden)return;const tr=stream&&stream.getVideoTracks()[0];if(!tr||tr.readyState==='ended'||!V.srcObject)await startCam(P.dev||null,true);else V.play().catch(()=>{})}
+$('go').addEventListener('click',()=>{sensors();startCam(P.dev||null)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&src==='live')resume()});
+addEventListener('pageshow',()=>{if(src==='live')resume()});
 V.addEventListener('loadedmetadata',layout);V.addEventListener('resize',layout);
-addEventListener('resize',()=>setTimeout(layout,150));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;if(srcMode==='live'){showStart('다시 돌아왔어요. 카메라를 다시 켜주세요.');$('shutter').disabled=true}}}});
+addEventListener('resize',()=>setTimeout(layout,120));
+async function boot(){
+  let state='prompt';
+  try{if(navigator.permissions&&navigator.permissions.query)state=(await navigator.permissions.query({name:'camera'})).state}catch(e){}
+  if(state==='denied'){showStart('카메라 권한이 꺼져 있어요. 아이폰 설정 → 앱 → Safari → 카메라를 ‘허용’으로 바꾼 뒤 눌러주세요.');return}
+  startCam(P.dev||null,true);
+}
 
 /* ---------- photo import ---------- */
 $('pick').addEventListener('change',e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
   const im=new Image();
-  im.onload=()=>{photo=im;photoAt=new Date(file.lastModified||Date.now());ST.src=im.src;ST.hidden=false;V.hidden=true;srcMode='photo';$('start').hidden=true;$('shutter').disabled=false;ui();layout()};
-  im.onerror=()=>{$('warn').innerHTML='<div class="warn">이 사진은 열 수 없어요. 다른 사진으로 시도해 주세요.</div>'};
+  im.onload=()=>{photo=im;photoAt=new Date(file.lastModified||Date.now());ST.src=im.src;ST.hidden=false;V.hidden=true;src='photo';$('start').hidden=true;$('shutter').disabled=false;$('live').classList.remove('on');layout();toast('불러온 사진이에요 · 찍을 때 쓴 폰 렌즈를 맞춰주세요 · 라이브로 돌아가려면 i 버튼')};
+  im.onerror=()=>toast('이 사진은 열 수 없어요');
   im.src=URL.createObjectURL(file);
 });
-$('backLive').addEventListener('click',()=>{if(stream&&stream.active){srcMode='live';V.hidden=false;ST.hidden=true;layout()}else{srcMode='none';ST.hidden=true;showStart('카메라를 켜주세요.');$('shutter').disabled=true;layout()}});
 
 /* ---------- composite ---------- */
 const cv=document.createElement('canvas'),cx=cv.getContext('2d');
 function fit(t,maxW,size,font){let s=size;cx.font=font.replace('$',s);while(cx.measureText(t).width>maxW&&s>12){s--;cx.font=font.replace('$',s)}return s}
 function txt(t,x,y,size,font,col,align){cx.textAlign=align||'left';cx.fillStyle=col;cx.font=font.replace('$',size);cx.fillText(t,x,y)}
 function compose(){
-  const c=cam(),m=mode(),f=fl(),pq=peq(),[sw,sh]=srcSize(),src=srcMode==='photo'?photo:V;
-  const CW=2000,IH=Math.round(CW*m.h/m.w),BH=190;
-  cv.width=CW;cv.height=IH+BH;
-  cx.fillStyle='#16191c';cx.fillRect(0,0,CW,IH);
-  cx.strokeStyle='rgba(255,255,255,.05)';cx.lineWidth=14;
+  const c=cam(),m=mode(),f=fl(),pq=peq(),[sw,sh]=srcSize(),im=src==='photo'?photo:V;
+  const CW=2000,IH=Math.round(CW*m.h/m.w),BH=190;cv.width=CW;cv.height=IH+BH;
+  cx.fillStyle='#16191c';cx.fillRect(0,0,CW,IH);cx.strokeStyle='rgba(255,255,255,.05)';cx.lineWidth=14;
   for(let x=-IH;x<CW;x+=48){cx.beginPath();cx.moveTo(x,IH);cx.lineTo(x+IH,0);cx.stroke()}
-  if(sw&&sh){const ppm=Math.max(sw,sh)/34.62,s=CW/(pq*m.w/f*ppm),dw=sw*s,dh=sh*s;cx.drawImage(src,(CW-dw)/2,(IH-dh)/2,dw,dh)}
-  if(P.ratio!=='full'){
-    const r=+P.ratio,fr=m.w/m.h;let fw,fh;if(r>fr){fw=CW;fh=CW/r}else{fh=IH;fw=IH*r}
-    const fx=(CW-fw)/2,fy=(IH-fh)/2;
-    cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(0,0,CW,fy);cx.fillRect(0,fy+fh,CW,IH-fy-fh);cx.fillRect(0,fy,fx,fh);cx.fillRect(fx+fw,fy,CW-fx-fw,fh);
+  if(sw&&sh){const ppm=Math.max(sw,sh)/34.62,s=CW/(pq*m.w/f*ppm),dw=sw*s,dh=sh*s;cx.drawImage(im,(CW-dw)/2,(IH-dh)/2,dw,dh)}
+  if(P.ratio!=='full'){const r=+P.ratio,fr=m.w/m.h;let fw,fh;if(r>fr){fw=CW;fh=CW/r}else{fh=IH;fw=IH*r}
+    const fx=(CW-fw)/2,fy=(IH-fh)/2;cx.fillStyle='rgba(0,0,0,.55)';
+    cx.fillRect(0,0,CW,fy);cx.fillRect(0,fy+fh,CW,IH-fy-fh);cx.fillRect(0,fy,fx,fh);cx.fillRect(fx+fw,fy,CW-fx-fw,fh);
     cx.strokeStyle='#ff3b30';cx.lineWidth=4;cx.strokeRect(fx+2,fy+2,fw-4,fh-4);
     const lb=ratioLabel();cx.font='600 36px "Barlow Condensed",sans-serif';const lw=cx.measureText(lb).width+28;
-    cx.fillStyle='#ff3b30';cx.fillRect(fx+fw-lw-4,fy+fh-52,lw,48);
-    txt(lb,fx+fw-18,fy+fh-16,36,'600 $px "Barlow Condensed",sans-serif','#fff','right');
-  }else{cx.strokeStyle='#ff3b30';cx.lineWidth=3;cx.strokeRect(1.5,1.5,CW-3,IH-3)}
+    cx.fillStyle='#ff3b30';cx.fillRect(fx+fw-lw-4,fy+fh-52,lw,48);txt(lb,fx+fw-18,fy+fh-16,36,'600 $px "Barlow Condensed",sans-serif','#fff','right')}
+  else{cx.strokeStyle='#ff3b30';cx.lineWidth=3;cx.strokeRect(1.5,1.5,CW-3,IH-3)}
   const y=IH;cx.fillStyle='#fff';cx.fillRect(0,y,CW,BH);cx.fillStyle='#ff3b30';cx.fillRect(0,y,CW,5);
-  const d=srcMode==='photo'&&photoAt?photoAt:new Date();
-  txt('TEST SHOT',40,y+66,46,'600 $px "Barlow Condensed",sans-serif','#111');
-  txt(stamp(d),40,y+106,28,'500 $px "Barlow Condensed",sans-serif','#555');
+  const d=src==='photo'&&photoAt?photoAt:new Date();
+  txt('TEST SHOT',40,y+66,46,'600 $px "Barlow Condensed",sans-serif','#111');txt(stamp(d),40,y+106,28,'500 $px "Barlow Condensed",sans-serif','#555');
   if(P.memo){const s=fit(P.memo,400,28,'600 $px "IBM Plex Sans KR",sans-serif');txt(P.memo,40,y+150,s,'600 $px "IBM Plex Sans KR",sans-serif','#111')}
   const mm=(Math.round(f*10)/10)+'mm';cx.font='600 120px "Barlow Condensed",sans-serif';const rw=cx.measureText(mm).width;
-  txt(mm,CW-40,y+136,120,'600 $px "Barlow Condensed",sans-serif','#111','right');
-  let rx=CW-40-rw-40;
-  if(srcMode==='live'&&tilt!=null){
-    const bx=rx-150;
-    txt('TILT',bx,y+70,24,'600 $px "Barlow Condensed",sans-serif','#777','center');
-    txt(`${tilt>0?'+':''}${Math.round(tilt)}°`,bx,y+110,36,'600 $px "Barlow Condensed",sans-serif','#111','center');
-    if(head!=null){txt(DIRS[Math.round(head/45)%8],bx+90,y+70,24,'600 $px "Barlow Condensed",sans-serif','#777','center');
-      txt(`${Math.round(head)}°`,bx+90,y+110,36,'600 $px "Barlow Condensed",sans-serif','#111','center')}
-    rx=bx-80;
-  }
-  const H=deg(m.w,f),Vv=deg(m.h,f),D=deg(Math.hypot(m.w,m.h),f),x0=490,maxW=rx-x0;
+  txt(mm,CW-40,y+136,120,'600 $px "Barlow Condensed",sans-serif','#111','right');let rx=CW-40-rw-40;
+  if(src==='live'&&tilt!=null){const bx=rx-150;
+    txt('TILT',bx,y+70,24,'600 $px "Barlow Condensed",sans-serif','#777','center');txt(`${tilt>0?'+':''}${Math.round(tilt)}°`,bx,y+110,36,'600 $px "Barlow Condensed",sans-serif','#111','center');
+    if(head!=null){txt(DIRS[Math.round(head/45)%8],bx+90,y+70,24,'600 $px "Barlow Condensed",sans-serif','#777','center');txt(`${Math.round(head)}°`,bx+90,y+110,36,'600 $px "Barlow Condensed",sans-serif','#111','center')}
+    rx=bx-80}
+  const x0=490,maxW=rx-x0;
   const l1=`${c.name}  |  ${m.n}  |  ${ratioLabel()}`;
-  const l2=`${P.lens?P.lens+'  |  ':''}H ${H.toFixed(1)}°  V ${Vv.toFixed(1)}°  D ${D.toFixed(1)}°`;
+  const l2=`${P.lens?P.lens+'  |  ':''}H ${deg(m.w,f).toFixed(1)}°  V ${deg(m.h,f).toFixed(1)}°  D ${deg(Math.hypot(m.w,m.h),f).toFixed(1)}°`;
   const l3=`${m.r}  ·  ${c.codecs[P.codec]||c.codecs[0]}  ·  ${ok(P.fps)?P.fps:24}fps  ·  센서 ${m.w}×${m.h}mm${m.a?' ≈':''}`;
   let s=fit(l1,maxW,36,'600 $px "IBM Plex Sans KR",sans-serif');txt(l1,x0,y+62,s,'600 $px "IBM Plex Sans KR",sans-serif','#111');
   s=fit(l2,maxW,30,'400 $px "IBM Plex Sans KR",sans-serif');txt(l2,x0,y+108,s,'400 $px "IBM Plex Sans KR",sans-serif','#333');
@@ -364,23 +369,16 @@ function compose(){
 /* ---------- storage ---------- */
 const DB={db:null,mem:[],
   open(){return new Promise(res=>{try{const r=indexedDB.open('testshot',1);r.onupgradeneeded=()=>r.result.createObjectStore('shots',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
-  req(mode,fn){return new Promise(res=>{if(!this.db)return res(null);try{const q=fn(this.db.transaction('shots',mode).objectStore('shots'));q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})},
+  req(m,fn){return new Promise(res=>{if(!this.db)return res(null);try{const q=fn(this.db.transaction('shots',m).objectStore('shots'));q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})},
   async add(o){if(!this.db){o.id=Date.now();this.mem.unshift(o);return}await this.req('readwrite',s=>s.add(o))},
-  async all(){if(!this.db)return this.mem;const r=await this.req('readonly',s=>s.getAll());return(r||[]).reverse()},
+  async all(){if(!this.db)return this.mem;return((await this.req('readonly',s=>s.getAll()))||[]).reverse()},
   async del(id){if(!this.db){this.mem=this.mem.filter(x=>x.id!==id);return}await this.req('readwrite',s=>s.delete(id))}
 };
-let cur=null,shots=[];
-async function renderGal(){
-  galUrls.forEach(u=>URL.revokeObjectURL(u));galUrls=[];
-  shots=await DB.all();$('cnt').textContent=shots.length;
-  const g=$('galList');g.textContent='';
-  if(!shots.length){const p=document.createElement('p');p.className='hint';p.textContent='아직 찍은 컷이 없어요.';g.append(p);return}
-  shots.forEach(it=>{
-    const u=URL.createObjectURL(it.blob);galUrls.push(u);
-    const fig=document.createElement('figure'),im=document.createElement('img'),cap=document.createElement('figcaption'),sp=document.createElement('span'),sh=document.createElement('button'),dl=document.createElement('button');
-    im.src=u;im.alt=it.label;im.loading='lazy';sp.textContent=it.label;sh.textContent='공유';sh.dataset.share=it.id;dl.textContent='삭제';dl.className='x';dl.dataset.del=it.id;
-    cap.append(sp,sh,dl);fig.append(im,cap);g.append(fig);
-  });
+let shots=[],urls=[],cur=null;
+async function refreshThumb(){
+  shots=await DB.all();const b=$('galBtn');b.textContent='';
+  if(shots.length){const im=document.createElement('img');const u=URL.createObjectURL(shots[0].blob);urls.push(u);im.src=u;im.alt='';const n=document.createElement('b');n.textContent=shots.length;b.append(im,n)}
+  else{const s=document.createElement('span');s.textContent='0';b.append(s)}
 }
 async function shareBlob(b,name){
   const file=new File([b],name,{type:'image/jpeg'});
@@ -388,56 +386,104 @@ async function shareBlob(b,name){
   return false;
 }
 $('shutter').addEventListener('click',async()=>{
-  if(srcMode==='none')return;
-  $('shutter').disabled=true;
-  try{
-    const b=await compose();if(!b)throw 0;
-    const m=mode(),d=new Date();
+  if(src==='none')return;$('shutter').disabled=true;
+  try{const b=await compose();if(!b)throw 0;const d=new Date();
     const name=`TestShot_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}_${fl()}mm.jpg`;
-    const label=`${cam().s} · ${m.n} · ${fl()}mm`;
-    cur={blob:b,name,label};await DB.add({blob:b,name,label,t:Date.now()});
-    if($('shot').src.startsWith('blob:'))URL.revokeObjectURL($('shot').src);
-    $('shot').src=URL.createObjectURL(b);$('sheet').hidden=false;renderGal();
-  }catch(e){$('warn').innerHTML='<div class="warn">찍기에 실패했어요. 다시 눌러주세요.</div>'}
+    cur={blob:b,name,label:`${cam().s} · ${mode().n} · ${fl()}mm`};await DB.add({...cur,t:Date.now()});refreshThumb();open('result');
+  }catch(e){toast('찍기에 실패했어요. 다시 눌러주세요.')}
   $('shutter').disabled=false;
 });
-$('share').addEventListener('click',async()=>{if(cur&&!(await shareBlob(cur.blob,cur.name)))$('share').textContent='이미지를 길게 눌러 저장하세요'});
-$('close').addEventListener('click',()=>{$('sheet').hidden=true;$('share').textContent='저장·공유'});
-$('galList').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.del){await DB.del(+b.dataset.del);renderGal()}
-  if(b.dataset.share){const it=shots.find(x=>String(x.id)===b.dataset.share);if(it&&!(await shareBlob(it.blob,it.name||'TestShot.jpg'))){cur=it;$('shot').src=URL.createObjectURL(it.blob);$('sheet').hidden=false}}
-});
 
-/* ---------- settings UI ---------- */
-function ui(){
-  $('cams').innerHTML=Object.entries(CAMS).map(([k,c])=>`<button data-cam="${k}" aria-pressed="${k===P.cam}">${c.s}</button>`).join('');
-  const c=cam();
-  $('mode').innerHTML=c.modes.map((m,i)=>`<option value="${i}">${m.n} — ${m.r}${m.a?' ≈':''}</option>`).join('');$('mode').value=Math.min(P.mode,c.modes.length-1);
-  $('codec').innerHTML=c.codecs.map((x,i)=>`<option value="${i}">${x}</option>`).join('');$('codec').value=Math.min(P.codec,c.codecs.length-1);
-  $('flc').innerHTML=FLS.map(v=>`<button data-flv="${v}" aria-pressed="${v===P.fl}">${v}</button>`).join('');
-  $('ratios').innerHTML=RATIOS.map(([v,l])=>`<button data-ratio="${v}" aria-pressed="${v===P.ratio}">${l}</button>`).join('');
-  $('pz').innerHTML=PZ.map(([v,l])=>`<button data-pz="${v}" aria-pressed="${+v===P.peqPhoto}">${l}</button>`).join('');
+/* ---------- sheets ---------- */
+const sc=$('scrim'),sh=$('sheet');let which='';
+const head_=(t)=>`<div class="grab"></div><div class="sh"><h2>${t}</h2><button class="x" data-act="close">닫기</button></div>`;
+const chip=(act,v,label,on,k)=>`<button class="chip${k?' k':''}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!on}">${label}</button>`;
+const opt=(act,v,a,b,on)=>`<button class="opt" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!on}"><span>${a}</span><em>${b}</em></button>`;
+function body(k){
+  const c=cam(),m=mode();
+  if(k==='cam')return head_('카메라')+`<div class="list">${Object.entries(CAMS).map(([id,x])=>opt('cam',id,x.name,`${x.modes[0].w}×${x.modes[0].h}mm`,id===P.cam)).join('')}</div>`;
+  if(k==='mode')return head_(`${c.s} 포맷`)+`<div class="list">${c.modes.map((x,i)=>opt('mode',i,esc(x.n),`${x.r} · ${x.w}×${x.h}mm${x.a?' ≈':''}`,i===P.mode)).join('')}</div><p class="hint">≈ 는 크롭 배율로 계산한 근사값이에요.</p>`;
+  if(k==='codec')return head_('코덱 · 프레임레이트')+`<p class="lab">코덱</p><div class="chips">${c.codecs.map((x,i)=>chip('codec',i,esc(x),i===P.codec,1)).join('')}</div>
+    <p class="lab">프레임레이트</p><div class="chips">${FPSS.map(x=>chip('fps',x,x,x===P.fps)).join('')}</div>
+    <div class="row"><input class="num" id="in-fps" type="number" inputmode="decimal" step="any" value="${ok(P.fps)?P.fps:''}" aria-label="프레임레이트 직접 입력"><span>fps</span></div>`;
+  if(k==='lens')return head_('렌즈 초점거리')+`<div class="chips">${FLS.map(x=>chip('fl',x,x,x===P.fl)).join('')}</div>
+    <div class="row"><button class="step" data-act="flstep" data-v="-1" aria-label="1mm 줄이기">−</button><input class="num" id="in-fl" type="number" inputmode="decimal" step="any" value="${fl()}" aria-label="초점거리 직접 입력"><span>mm</span><button class="step" data-act="flstep" data-v="1" aria-label="1mm 늘리기">+</button></div>
+    <p class="lab">렌즈 이름 (선택)</p><input id="in-lens" type="text" maxlength="40" placeholder="예: Zeiss Super Speeds" value="${esc(P.lens)}">
+    <p class="hint">H ${deg(m.w,fl()).toFixed(1)}° · V ${deg(m.h,fl()).toFixed(1)}° · D ${deg(Math.hypot(m.w,m.h),fl()).toFixed(1)}° (${esc(m.n)})</p>`;
+  if(k==='ratio')return head_('화면 비율 (프레임라인)')+`<div class="chips">${RATIOS.map(([v,l])=>chip('ratio',v,l,v===P.ratio)).join('')}</div>`;
+  if(k==='phone'){const b=brand(),md=model(),w=(md[1].find(x=>x[0]==='w')||[0,24])[1];
+    return head_('폰 렌즈')+`<div class="chips">${Object.entries(PHONES).map(([id,x])=>chip('brand',id,x.name,id===P.brand,1)).join('')}</div>
+    <p class="lab">기종</p><div class="chips">${b.models.map((x,i)=>chip('model',i,esc(x[0]),i===P.model,1)).join('')}</div>
+    <p class="lab">렌즈</p><div class="list">${md[1].map((x,i)=>opt('plens',i,lensName(x[0],x[1],w),`${x[1]}mm${b.approx?' ≈':''}`,i===P.lk)).join('')}</div>
+    <p class="lab">환산 초점거리 미세 조정</p><div class="row"><input class="num" id="in-peq" type="number" inputmode="decimal" step="any" value="${peq()}" aria-label="폰 렌즈 환산 초점거리"><span>mm</span></div>
+    <p class="hint">${b.approx?'아이패드는 애플이 환산 초점거리를 공개하지 않아 근사값이에요. ':''}실제 촬영 화각과 다르면 숫자를 조금씩 바꿔 맞추세요. 아이폰은 렌즈를 고르면 실제 카메라도 그 렌즈로 바뀌어요.</p>
+    <p class="lab">실제 카메라 장치</p><select id="in-dev"><option value="">자동</option></select>`}
+  if(k==='memo')return head_('씬 · 컷 메모')+`<input id="in-memo" type="text" maxlength="40" placeholder="예: S#12 C3 거실 와이드" value="${esc(P.memo)}"><p class="hint">정보 바 왼쪽 아래에 들어가요.</p><button class="btn" data-act="close">완료</button>`;
+  if(k==='gal')return head_(`보관함 ${shots.length}`)+(shots.length?`<div class="gal" id="galList"></div>`:'<p class="hint">아직 찍은 컷이 없어요.</p>')+'<p class="hint">이 폰의 앱 안에 저장돼요. 사진 앱에 남기려면 ‘공유’ → 이미지 저장.</p>';
+  if(k==='result')return head_('테스트샷')+`<div class="res"><img id="resImg" alt="찍은 테스트샷"><div class="row"><button class="btn" data-act="share">저장·공유</button><button class="x" data-act="close">계속 찍기</button></div><p class="hint">공유 창에서 ‘이미지 저장’을 누르면 사진 앱에 들어가요. 이미지를 길게 눌러도 돼요.</p></div>`;
+  if(k==='more')return head_('설정 · 정보')+`<div class="list">
+    ${opt('live','', '라이브 카메라 다시 켜기', src==='live'?'켜짐':'', false)}
+    ${opt('pickphoto','', '사진 불러오기', '폰 사진첩에서', false)}</div>
+    <p class="hint">카메라 권한 묻는 횟수 줄이기: 아이폰 설정 → 앱 → Safari → 카메라를 ‘허용’으로 바꾸세요. 사파리 주소창 ‘가가’ → 웹사이트 설정 → 카메라 ‘허용’도 함께 해두면 좋아요.</p>
+    <p class="hint">화각 = 2 × atan(센서 치수 ÷ (2 × 초점거리)). RED·ARRI 포맷은 제조사 공개 수치, ≈ 는 근사값이에요. 기울기는 폰 센서 기준, 방위는 참고용이에요.</p>`;
+  return'';
 }
-const upd=()=>{save();ui();layout()};
-document.querySelector('.panel').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.cam){P.cam=b.dataset.cam;P.mode=0;P.codec=0;upd()}
-  else if(b.dataset.flv){P.fl=+b.dataset.flv;$('flen').value=P.fl;upd()}
-  else if(b.dataset.fl){const d=+b.dataset.fl,v=fl();const n=d>0?FLS.find(x=>x>v+0.01):[...FLS].reverse().find(x=>x<v-0.01);P.fl=n||Math.max(1,v+d);$('flen').value=P.fl;upd()}
-  else if(b.dataset.ratio){P.ratio=b.dataset.ratio;upd()}
-  else if(b.dataset.pz){P.peqPhoto=+b.dataset.pz;upd()}
+async function open(k){
+  which=k;sh.innerHTML=body(k);sc.hidden=false;
+  if(k==='result'&&cur){const im=$('resImg');im.src=URL.createObjectURL(cur.blob);urls.push(im.src)}
+  if(k==='gal'&&shots.length){const g=$('galList');shots.forEach(it=>{
+    const u=URL.createObjectURL(it.blob);urls.push(u);const f=document.createElement('figure'),im=document.createElement('img'),cp=document.createElement('figcaption'),sp=document.createElement('span'),a=document.createElement('button'),d=document.createElement('button');
+    im.src=u;im.alt=it.label;im.loading='lazy';sp.textContent=it.label;a.textContent='공유';a.dataset.act='gshare';a.dataset.v=it.id;d.textContent='삭제';d.className='del';d.dataset.act='gdel';d.dataset.v=it.id;
+    cp.append(sp,a,d);f.append(im,cp);g.append(f)})}
+  if(k==='phone'){const sel=$('in-dev');(await devices()).filter(d=>!/front|전면|facing front/i.test(d.label)).forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||`카메라 ${i+1}`;sel.append(o)});sel.value=src==='live'?(P.dev||''):'';
+    sel.addEventListener('change',e=>{P.dev=e.target.value;save();if(e.target.value)startCam(e.target.value)})}
+  bindInputs();
+  const f=sh.querySelector('[aria-pressed=true]')||sh.querySelector('button');if(f&&k!=='memo')f.focus({preventScroll:true});
+  if(k==='memo')$('in-memo').focus();
+}
+function close(){sc.hidden=true;which=''}
+function rerender(){const y=sh.scrollTop;open(which).then(()=>sh.scrollTop=y)}
+function bindInputs(){
+  const on=(id,fn)=>{const e=$(id);if(e)e.addEventListener('input',fn)};
+  on('in-fps',e=>{const v=parseFloat(e.target.value);if(ok(v)){P.fps=v;save();osd()}});
+  on('in-fl',e=>{const v=parseFloat(e.target.value);if(ok(v)){P.fl=v;save();layout()}});
+  on('in-lens',e=>{P.lens=e.target.value;save()});
+  on('in-peq',e=>{const v=parseFloat(e.target.value);if(ok(v)){P.peq=v;save();layout()}});
+  on('in-memo',e=>{P.memo=e.target.value;save()});
+}
+async function switchPhoneLens(kind){
+  if(src!=='live')return;
+  const id=await pickDevice(kind);
+  if(id&&id!==P.dev){P.dev=id;save();await startCam(id)}
+  else if(!id&&kind!=='w')toast('이 기기에서는 해당 렌즈로 자동 전환이 안 돼요. ‘실제 카메라 장치’에서 직접 골라주세요.',3600);
+}
+document.addEventListener('click',async e=>{
+  const o=e.target.closest('[data-open]');if(o){open(o.dataset.open);return}
+  if(e.target===sc){close();return}
+  const b=e.target.closest('[data-act]');if(!b||!sh.contains(b))return;
+  const a=b.dataset.act,v=b.dataset.v;
+  if(a==='close')close();
+  else if(a==='cam'){P.cam=v;P.mode=0;P.codec=0;save();layout();close()}
+  else if(a==='mode'){P.mode=+v;save();layout();close()}
+  else if(a==='codec'){P.codec=+v;save();osd();rerender()}
+  else if(a==='fps'){P.fps=+v;save();osd();close()}
+  else if(a==='fl'){P.fl=+v;save();layout();close()}
+  else if(a==='flstep'){P.fl=Math.max(1,Math.round(fl())+(+v));save();layout();$('in-fl').value=P.fl}
+  else if(a==='ratio'){P.ratio=v;save();layout();close()}
+  else if(a==='brand'){P.brand=v;P.model=0;P.lk=Math.max(0,brand().models[0][1].findIndex(x=>x[0]==='w'));P.peq=brand().models[0][1][P.lk][1];save();layout();rerender()}
+  else if(a==='model'){P.model=+v;const ls=model()[1];P.lk=Math.max(0,ls.findIndex(x=>x[0]==='w'));P.peq=ls[P.lk][1];save();layout();rerender()}
+  else if(a==='plens'){P.lk=+v;const x=model()[1][P.lk];P.peq=x[1];save();layout();close();switchPhoneLens(x[0])}
+  else if(a==='share'){if(cur&&!(await shareBlob(cur.blob,cur.name)))toast('이미지를 길게 눌러 저장하세요')}
+  else if(a==='gshare'){const it=shots.find(x=>String(x.id)===v);if(it&&!(await shareBlob(it.blob,it.name||'TestShot.jpg'))){cur=it;open('result')}}
+  else if(a==='gdel'){await DB.del(+v);await refreshThumb();rerender()}
+  else if(a==='live'){close();sensors();startCam(P.dev||null)}
+  else if(a==='pickphoto'){close();$('pick').click()}
 });
-$('mode').addEventListener('change',e=>{P.mode=+e.target.value;save();layout()});
-$('codec').addEventListener('change',e=>{P.codec=+e.target.value;save();layout()});
-$('fps').addEventListener('input',e=>{P.fps=parseFloat(e.target.value);save();layout()});
-$('flen').addEventListener('input',e=>{P.fl=parseFloat(e.target.value);save();ui();layout()});
-$('lens').addEventListener('input',e=>{P.lens=e.target.value;save()});
-$('memo').addEventListener('input',e=>{P.memo=e.target.value;save()});
-$('peq').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(!ok(v))return;if(srcMode==='photo')P.peqPhoto=v;else if(devLabel)P.eq[devLabel]=v;upd()});
+$('galBtn').addEventListener('click',()=>open('gal'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sc.hidden)close()});
 
-$('fps').value=P.fps;$('flen').value=P.fl;$('lens').value=P.lens;$('memo').value=P.memo;
-ui();layout();DB.open().then(renderGal);
+layout();DB.open().then(refreshThumb);boot();
+try{Promise.all([document.fonts.load('600 40px "Barlow Condensed"'),document.fonts.load('600 30px "IBM Plex Sans KR"')]).then(layout,()=>{})}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

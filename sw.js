@@ -1,4 +1,4 @@
-const C='testshot-v1';
+const C='testshot-v2';
 const ASSETS=['./','./index.html','./calc.html','./manifest.webmanifest','./icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
