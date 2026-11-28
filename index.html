@@ -96,45 +96,74 @@ input.num{font:600 22px "Barlow Condensed",sans-serif;text-align:center}
 .res{display:grid;gap:12px;justify-items:center}
 .res img{max-width:100%;max-height:60dvh;border-radius:6px;-webkit-touch-callout:default;-webkit-user-select:auto}
 [hidden]{display:none!important}
-@media (orientation:landscape) and (max-height:620px){
- .app{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) auto;column-gap:0}
- .top{grid-column:1/-1;padding:2px 12px}
- .stage{grid-row:2/4;grid-column:1}
- .side{grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr 1fr;align-content:start;border-left:1px solid var(--line)}
- .osd{display:contents}
- .side .fd{border-right:0;border-bottom:1px solid var(--line);min-height:48px}
- .side .fd:nth-child(odd){border-right:1px solid var(--line)}
- .ctl{grid-column:2;grid-row:3;border-left:1px solid var(--line);grid-template-columns:repeat(4,48px);justify-content:space-evenly;row-gap:8px;padding:8px 10px}
- .ctl .l,.ctl .r{display:contents}
- .ctl .round{width:48px;height:48px}
- .shutter{grid-row:1;grid-column:1/-1;justify-self:center;width:66px;height:66px}
- .side .fd{min-height:44px;padding:4px 12px}
- .fd.big span{font-size:24px}
- .scrim{align-items:stretch;justify-content:flex-end}
- .sheet{max-height:none;height:100%;width:min(420px,100%);border-radius:18px 0 0 18px;border-top:0;border-left:1px solid var(--line);padding-top:calc(env(safe-area-inset-top) + 8px)}
- .grab{display:none}
-}
-@media (orientation:portrait),(min-height:621px){.side{display:contents}.top{grid-row:1}#osdTop{grid-row:2}.stage{grid-row:3}#osdBot{grid-row:4}.ctl{grid-row:5}}
+.app.L{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) auto;column-gap:0}
+.app.L .top{grid-column:1/-1;padding:2px 12px}
+.app.L .stage{grid-row:2/4;grid-column:1}
+.app.L .side{grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr 1fr;align-content:start;border-left:1px solid var(--line)}
+.app.L .osd{display:contents}
+.app.L .side .fd{border-right:0;border-bottom:1px solid var(--line);min-height:48px}
+.app.L .side .fd:nth-child(odd){border-right:1px solid var(--line)}
+.app.L .ctl{grid-column:2;grid-row:3;border-left:1px solid var(--line);grid-template-columns:repeat(4,48px);justify-content:space-evenly;row-gap:8px;padding:8px 10px}
+.app.L .ctl .l,.app.L .ctl .r{display:contents}
+.app.L .ctl .round{width:48px;height:48px}
+.app.L .shutter{grid-row:1;grid-column:1/-1;justify-self:center;width:66px;height:66px}
+.app.L .side .fd{min-height:44px;padding:4px 12px}
+.app.L .fd.big span{font-size:24px}
+.app.L .scrim{align-items:stretch;justify-content:flex-end}
+.app.L .sheet{max-height:none;height:100%;width:min(420px,100%);border-radius:18px 0 0 18px;border-top:0;border-left:1px solid var(--line);padding-top:calc(env(safe-area-inset-top) + 8px)}
+.app.L .grab{display:none}
+.app:not(.L) .side{display:contents}.app:not(.L) .top{grid-row:1}.app:not(.L) #osdTop{grid-row:2}.app:not(.L) .stage{grid-row:3}.app:not(.L) #osdBot{grid-row:4}.app:not(.L) .ctl{grid-row:5}
+.app.rot{position:fixed;left:50%;top:50%;transform-origin:center}
+.tr{display:flex;align-items:center;gap:4px;flex:none}
+.proj{all:unset;cursor:pointer;flex:1;min-width:0;font:600 22px "IBM Plex Sans KR",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:44px;display:flex;align-items:center}
+.proj span{overflow:hidden;text-overflow:ellipsis}.proj .ph{color:var(--mute);font-weight:400;font-size:17px}
+.proj:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.dev{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:34px}
+#osdTop{grid-template-columns:repeat(4,minmax(0,1fr))}
+.plz{cursor:default}.plz small b{font-weight:400;color:var(--ink)}
+.pls{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap}
+.pls button{all:unset;cursor:pointer;font:600 15px "Barlow Condensed",sans-serif;min-width:30px;height:28px;padding:0 6px;border-radius:8px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center}
+.pls button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pls button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#osdTop .fd{padding:6px 10px}#osdTop .fd span{font-size:19px}
+.pls{flex-wrap:nowrap}.pls button{min-width:26px;height:26px;padding:0 5px;font-size:14px}
+.app.L .plz{grid-column:1/-1;display:flex;align-items:center;gap:10px;border-right:0!important}
+.app.L .pls{margin-top:0}
+.app.L .side .fd{min-height:40px;padding:3px 12px}
+.app.L .fd span{font-size:18px}.app.L .fd.big span{font-size:22px}
+.app.L .ctl .round{width:44px;height:44px}.app.L .shutter{width:58px;height:58px}
+.vp canvas#pc{position:absolute;display:block;max-width:none}
+.lensbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:#000a;z-index:2}
+.lensbar button{all:unset;cursor:pointer;min-width:30px;height:30px;padding:0 4px;border-radius:999px;display:grid;place-items:center;font:600 13px "Barlow Condensed",sans-serif;color:#fff}
+.lensbar button[aria-pressed=true]{background:#ffffff26;color:#ffd60a;font-size:15px}
+.lensbar button:focus-visible{outline:2px solid var(--red)}
+.lutrow{display:flex;gap:6px;align-items:center}.lutrow .opt{flex:1}
+#f-scene{font:600 15px "Barlow Condensed",sans-serif;max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top a{padding:0 4px;font-size:14px}
+
+.ori{all:unset;cursor:pointer;font:600 15px "Barlow Condensed",sans-serif;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:36px;display:inline-flex;align-items:center;gap:6px;background:var(--cell)}
+.ori:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.shutter:active{transform:none}}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <header class="top">
-    <div class="logo">TEST SHOT <span class="live" id="live">LIVE</span></div>
-    <a href="calc.html">노출 계산기 →</a>
+    <button class="proj" data-open="proj" aria-label="작품 정보"><span id="f-title"></span></button><span id="live" hidden></span>
+    <div class="tr"><button class="ori dev" data-open="phone" id="f-dev" aria-label="폰 기종"></button><button class="ori" id="ori" aria-label="가로 세로 전환"></button><a href="calc.html" aria-label="노출 계산기">계산기</a></div>
   </header>
 
   <div class="side">
     <div class="osd" id="osdTop">
       <button class="fd" data-open="cam"><small>카메라</small><span id="f-cam"></span></button>
       <button class="fd" data-open="mode"><small>포맷</small><span id="f-mode"></span></button>
-      <button class="fd" data-open="codec"><small>코덱 · fps</small><span id="f-codec"></span></button>
+      <button class="fd" data-open="codec"><small>코덱</small><span id="f-codec"></span></button>
+      <button class="fd" data-open="fps"><small>fps</small><span id="f-fps"></span></button>
     </div>
     <div class="osd" id="osdBot">
       <button class="fd big" data-open="lens"><small>렌즈</small><span id="f-lens"></span></button>
       <button class="fd" data-open="ratio"><small>비율</small><span id="f-ratio"></span></button>
-      <button class="fd" data-open="phone"><small>폰 렌즈</small><span id="f-phone"></span></button>
+      <button class="fd" data-open="look"><small>룩</small><span id="f-look"></span></button>
     </div>
   </div>
 
@@ -142,9 +171,11 @@ input.num{font:600 22px "Barlow Condensed",sans-serif;text-align:center}
     <div class="vp" id="vp">
       <video id="v" playsinline muted autoplay hidden></video>
       <img id="still" alt="불러온 사진" hidden>
+      <canvas id="pc" hidden></canvas>
       <div class="cross"></div>
       <div class="fl" id="fl"><span class="tag" id="tag"></span></div>
       <div class="hud l" id="hudL"></div>
+      <div class="lensbar" id="pls" role="group" aria-label="폰 렌즈 배율"></div>
       <div class="hud r" id="hudR"></div>
       <div class="start" id="start" hidden>
         <button class="btn" id="go">카메라 켜기</button>
@@ -161,13 +192,12 @@ input.num{font:600 22px "Barlow Condensed",sans-serif;text-align:center}
     </div>
     <button class="shutter" id="shutter" aria-label="테스트샷 찍기" disabled></button>
     <div class="r">
-      <button class="round" data-open="memo" aria-label="씬 메모">S#</button>
+      <button class="round" data-open="memo" aria-label="씬 · 컷"><span id="f-scene">S#</span></button>
       <button class="round" data-open="more" aria-label="정보">i</button>
     </div>
   </div>
+  <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 </div>
-
-<div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script>
 {
@@ -182,18 +212,66 @@ const CAMS={
   {n:'2.8K LF 1:1',r:'2880×2880',w:23.76,h:23.76},{n:'3.4K S35 3:2',r:'3424×2202',w:28.25,h:18.17},
   {n:'3.2K S35 16:9',r:'3200×1800',w:26.40,h:14.85},{n:'2.8K S35 4:3',r:'2880×2160',w:23.76,h:17.82},
   {n:'2.8K S35 16:9',r:'2880×1620',w:23.76,h:13.37}]},
+ mini:{name:'ARRI ALEXA Mini',s:'Mini',codecs:['ARRIRAW','ProRes 4444 XQ','ProRes 4444','ProRes 422 HQ','ProRes 422'],modes:[
+  {n:'Open Gate 3.4K',r:'3424×2202',w:28.25,h:18.17},{n:'4:3 2.8K',r:'2880×2160',w:23.76,h:17.82},
+  {n:'16:9 3.2K',r:'3200×1800',w:26.40,h:14.85},{n:'16:9 4K UHD (3.2K 업샘플)',r:'3840×2160',w:26.40,h:14.85},
+  {n:'16:9 HD · ARRIRAW 2.8K',r:'2880×1620',w:23.76,h:13.37},{n:'16:9 2K',r:'2868×1612',w:23.66,h:13.30},
+  {n:'2.39:1 2K 아나모픽',r:'2560×2145',w:21.12,h:17.70},{n:'S16 HD',r:'1600×900',w:13.20,h:7.43}]},
+ venice:{name:'Sony VENICE',s:'VENICE',codecs:['X-OCN XT','X-OCN ST','X-OCN LT','ProRes 4444','ProRes 422 HQ','XAVC 4K'],modes:[
+  {n:'6K 3:2',r:'6048×4032',w:35.9,h:24.0},{n:'6K 17:9',r:'6054×3192',w:36.0,h:19.0},{n:'6K 1.85:1',r:'6054×3272',w:36.0,h:19.4},
+  {n:'6K 2.39:1',r:'6048×2534',w:35.9,h:15.0},{n:'5.7K 16:9',r:'5674×3192',w:33.7,h:19.0},{n:'4K 6:5',r:'4096×3432',w:24.3,h:20.4},
+  {n:'4K 4:3',r:'4096×3024',w:24.3,h:18.0},{n:'4K 17:9',r:'4096×2160',w:24.3,h:12.8},{n:'4K 2.39:1',r:'4096×1716',w:24.3,h:10.3},
+  {n:'3.8K 16:9',r:'3840×2160',w:22.8,h:12.8}]},
+ venice2:{name:'Sony VENICE 2 (8.6K)',s:'VENICE 2',codecs:['X-OCN XT','X-OCN ST','X-OCN LT','ProRes 4444 XQ','ProRes 422 HQ','XAVC 4K'],modes:[
+  {n:'8.6K 3:2',r:'8640×5760',w:35.9,h:24.0},{n:'8.6K 17:9',r:'8640×4556',w:35.9,h:19.0},{n:'8.2K 17:9',r:'8192×4320',w:34.1,h:18.0},
+  {n:'8.2K 2.39:1',r:'8192×3432',w:34.1,h:14.3},{n:'8.1K 16:9',r:'8100×4556',w:33.8,h:19.0},{n:'7.6K 16:9',r:'7680×4320',w:32.0,h:18.0},
+  {n:'5.8K 6:5',r:'5792×4854',w:24.1,h:20.2},{n:'5.8K 4:3',r:'5792×4276',w:24.1,h:17.8,a:1},{n:'5.8K 17:9',r:'5792×3056',w:24.1,h:12.7},
+  {n:'5.5K 2.39:1',r:'5480×2296',w:22.8,h:9.55},{n:'5.4K 16:9',r:'5434×3056',w:22.6,h:12.7}]},
+ burano:{name:'Sony BURANO',s:'BURANO',codecs:['X-OCN LT','XAVC H-I HQ','XAVC H-I SQ','XAVC H-L','XAVC-I','XAVC-L'],modes:[
+  {n:'FF 8.6K 17:9',r:'8632×4552',w:35.9,h:18.9},{n:'FF 8.6K 16:9',r:'8632×4856',w:35.9,h:20.2},
+  {n:'FFc 6K 17:9',r:'6052×3192',w:33.6,h:17.7},{n:'FFc 6K 16:9',r:'6052×3404',w:33.6,h:18.9,a:1},
+  {n:'FF 5.8K 6:5',r:'5828×4856',w:24.2,h:20.2},{n:'FFc 3.8K 16:9',r:'3840×2160',w:32.0,h:18.0},
+  {n:'S35 5.8K 17:9',r:'5760×3036',w:24.0,h:12.6},{n:'S35 5.8K 16:9',r:'5760×3240',w:24.0,h:13.5},
+  {n:'S35 4.3K 4:3',r:'4256×3192',w:23.6,h:17.7},{n:'S35c 4K 17:9',r:'4096×2160',w:17.0,h:9.0},
+  {n:'S35c 3.8K 16:9',r:'3840×2160',w:16.0,h:9.0},{n:'S35 1.9K 16:9',r:'1920×1080',w:24.0,h:13.5}]},
  fx6:{name:'Sony FX6',s:'FX6',codecs:['XAVC-I','XAVC-L','RAW (SDI 출력)'],modes:[
   {n:'FF 4K UHD 1–60p',r:'3840×2160',w:35.6,h:20.03,a:1},{n:'FF DCI 4K (약 5% 크롭)',r:'4096×2160',w:33.9,h:17.88,a:1},
   {n:'FF 4K 100/120p (약 10% 크롭)',r:'3840×2160',w:32.4,h:18.23,a:1},{n:'FF Full HD',r:'1920×1080',w:35.6,h:20.03,a:1},
   {n:'S35 Full HD (1.5x)',r:'1920×1080',w:23.7,h:13.33,a:1}]},
+ fx5:{name:'Sony FX5',s:'FX5',codecs:['X-OCN','XAVC S-I','XAVC HS','XAVC S'],modes:[
+  {n:'FF 5K 3:2 Open Gate',r:'5K 3:2',w:35.9,h:24.0},{n:'FF 17:9',r:'DCI 4K',w:35.9,h:18.9,a:1},
+  {n:'FF 16:9',r:'UHD 4K',w:35.9,h:20.2,a:1},{n:'S35 16:9 (1.5x)',r:'UHD 4K',w:23.9,h:13.5,a:1}]},
  fx3:{name:'Sony FX3',s:'FX3',codecs:['XAVC S-I','XAVC HS','XAVC S','RAW (HDMI 출력)'],modes:[
   {n:'FF 4K UHD 1–60p',r:'3840×2160',w:35.6,h:20.03,a:1},{n:'FF DCI 4K',r:'4096×2160',w:35.6,h:18.78,a:1},
   {n:'4K 120p (1.1x 크롭)',r:'3840×2160',w:32.4,h:18.23,a:1},{n:'FF Full HD',r:'1920×1080',w:35.6,h:20.03,a:1},
   {n:'S35 4K (1.5x)',r:'3840×2160',w:23.7,h:13.33,a:1}]},
+ fx30:{name:'Sony FX30',s:'FX30',codecs:['XAVC S-I','XAVC HS','XAVC S','RAW (HDMI 출력)'],modes:[
+  {n:'4K UHD 1–60p (6K 오버샘플)',r:'3840×2160',w:22.4,h:12.6,a:1},{n:'4K 120p (1.62x 크롭)',r:'3840×2160',w:14.34,h:8.07,a:1},
+  {n:'Full HD',r:'1920×1080',w:22.4,h:12.6,a:1}]},
+ c50:{name:'Canon EOS C50',s:'C50',codecs:['Cinema RAW Light HQ','Cinema RAW Light ST','Cinema RAW Light LT','XF-AVC','XF-HEVC S','XF-AVC S'],modes:[
+  {n:'FF 7K 3:2 Open Gate',r:'6960×4640',w:35.9,h:23.9},{n:'FF 7K 17:9 · DCI 4K',r:'6960×3672',w:35.9,h:18.94},
+  {n:'FF UHD · FHD',r:'3840×2160',w:33.7,h:18.97},{n:'S35 5K 17:9 · DCI 4K',r:'5036×2656',w:25.98,h:13.70},
+  {n:'S35 UHD · FHD',r:'3840×2160',w:24.5,h:13.8,a:1},{n:'S16 2.5K',r:'2524×1332',w:13.02,h:6.87}]},
  r6v:{name:'Canon EOS R6 V',s:'R6 V',codecs:['RAW','RAW Light','XF-HEVC S','XF-AVC S'],modes:[
-  {n:'7K 3:2 Open Gate',r:'6960×4640',w:36.0,h:24.0,a:1},{n:'7K DCI 17:9',r:'6960×3672',w:36.0,h:18.99,a:1},
-  {n:'4K DCI (7K 오버샘플)',r:'4096×2160',w:36.0,h:18.99,a:1},{n:'4K UHD (7K 오버샘플)',r:'3840×2160',w:36.0,h:20.25,a:1},
-  {n:'2K 180p (1.13x 크롭)',r:'2048×1080',w:31.9,h:16.82,a:1},{n:'4K UHD 1.6x 크롭',r:'3840×2160',w:22.5,h:12.66,a:1}]}
+  {n:'7K 3:2 Open Gate',r:'6960×4640',w:35.9,h:23.9,a:1},{n:'7K DCI 17:9',r:'6960×3672',w:35.9,h:18.94,a:1},
+  {n:'4K DCI (7K 오버샘플)',r:'4096×2160',w:35.9,h:18.94,a:1},{n:'4K UHD',r:'3840×2160',w:33.7,h:18.97,a:1},
+  {n:'2K 180p (1.13x 크롭)',r:'2048×1080',w:31.9,h:16.82,a:1},{n:'4K UHD 1.6x 크롭',r:'3840×2160',w:22.5,h:12.66,a:1}]},
+ pyxis6k:{name:'Blackmagic PYXIS 6K',s:'PYXIS 6K',codecs:['BRAW Q0','BRAW Q5','BRAW 3:1','BRAW 5:1','BRAW 8:1','BRAW 12:1'],modes:[
+  {n:'6K 3:2 Open Gate',r:'6048×4032',w:36.0,h:24.0},{n:'6K 6:5 아나모픽',r:'4832×4032',w:28.76,h:24.0,a:1},
+  {n:'6K 16:9',r:'6048×3408',w:36.0,h:20.28,a:1},{n:'6K DCI 17:9',r:'6048×3200',w:36.0,h:19.05,a:1},
+  {n:'6K 2.4:1',r:'6048×2520',w:36.0,h:15.0,a:1},{n:'S35 4:3',r:'4096×3072',w:24.38,h:18.29,a:1},
+  {n:'S35 4K 16:9',r:'4096×2304',w:24.38,h:13.71,a:1},{n:'S35 4K DCI',r:'4096×2160',w:24.38,h:12.86,a:1},
+  {n:'S16 16:9',r:'2112×1184',w:12.57,h:7.05,a:1}]},
+ pyxis12k:{name:'Blackmagic PYXIS 12K',s:'PYXIS 12K',codecs:['BRAW Q0','BRAW Q5','BRAW 3:1','BRAW 5:1','BRAW 8:1','BRAW 12:1'],modes:[
+  {n:'12K 3:2 Open Gate',r:'12288×8040',w:36.0,h:23.55,a:1},{n:'12K 16:9',r:'12288×6912',w:36.0,h:20.25,a:1},
+  {n:'12K 17:9',r:'12288×6480',w:36.0,h:18.98,a:1},{n:'12K 2.4:1',r:'12288×5112',w:36.0,h:14.98,a:1},
+  {n:'12K 6:5 아나모픽',r:'9648×8040',w:28.27,h:23.55,a:1},{n:'9K 3:2 S35',r:'9408×6264',w:27.56,h:18.35,a:1},
+  {n:'9K 17:9 S35',r:'9312×4896',w:27.28,h:14.34,a:1},{n:'9K 16:9 S35',r:'8688×4896',w:25.45,h:14.34,a:1},
+  {n:'8K 3:2 Open Gate (전체 센서)',r:'8192×5360',w:36.0,h:23.55,a:1},{n:'8K 17:9 (전체 센서)',r:'8192×4320',w:36.0,h:18.98,a:1},
+  {n:'8K 2.4:1 (전체 센서)',r:'8192×3408',w:36.0,h:14.98,a:1},{n:'4K 17:9 (전체 센서)',r:'4096×2160',w:36.0,h:18.98,a:1}]},
+ ronin4d:{name:'DJI Ronin 4D-8K',s:'Ronin 4D',codecs:['ProRes RAW','ProRes 422 HQ','H.264'],modes:[
+  {n:'FF 8K 17:9',r:'8192×4320',w:36.0,h:19.0,a:1},{n:'FF 4K 17:9 (최대 120fps)',r:'4096×2160',w:36.0,h:19.0,a:1},
+  {n:'S35 4K 2.39:1 (최대 120fps)',r:'4096×1716',w:24.0,h:10.05,a:1}]}
 };
 const PHONES={
  iphone:{name:'아이폰',models:[
@@ -211,7 +289,7 @@ const PHONES={
 const RATIOS=[['full','포맷 전체'],['2.39','2.39:1'],['2','2:1'],['1.85','1.85:1'],['1.896','17:9'],['1.778','16:9'],['1.333','4:3'],['1','1:1'],['0.8','4:5'],['0.5625','9:16']];
 const FLS=[12,14,16,18,21,24,25,28,32,35,40,50,65,75,85,100,135];
 const FPSS=[23.976,24,25,29.97,30,48,50,59.94,60,120];
-const DEF={cam:'komodo',mode:0,codec:0,fps:24,fl:18,lens:'',ratio:'full',memo:'',brand:'iphone',model:0,lk:1,peq:24,dev:''};
+const DEF={cam:'komodo',mode:0,codec:0,fps:24,fl:18,lens:'',ratio:'full',memo:'',brand:'iphone',model:0,lk:1,peq:24,dev:'',orient:'p',title:'',dir:'',dp:'',pd:'',sc:'',cut:'',take:'',look:'phone',logc:{},lutSel:{}};
 let P={...DEF};
 try{const s=JSON.parse(localStorage.getItem('testshot-v2')||'null');if(s)P={...DEF,...s}}catch(e){}
 const $=id=>document.getElementById(id);
@@ -223,7 +301,7 @@ const stamp=d=>`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DIRS=['N','NE','E','SE','S','SW','W','NW'];
 const V=$('v'),ST=$('still');
-let lastWarn='',src='none',stream=null,photo=null,photoAt=null,tilt=null,head=null,raf=0,toastT=0,oriOn=false;
+let appRot=0,lastWarn='',src='none',stream=null,photo=null,photoAt=null,tilt=null,head=null,raf=0,toastT=0,oriOn=false;
 
 const cam=()=>CAMS[P.cam]||CAMS.komodo;
 const mode=()=>cam().modes[P.mode]||cam().modes[0];
@@ -232,7 +310,7 @@ const peq=()=>ok(P.peq)?P.peq:24;
 const ratioLabel=()=>(RATIOS.find(r=>r[0]===P.ratio)||RATIOS[0])[1];
 const brand=()=>PHONES[P.brand]||PHONES.iphone;
 const model=()=>brand().models[P.model]||brand().models[0];
-function lensName(kind,mm,w){if(kind==='uw')return'0.5x 초광각';if(kind==='w')return'1x 메인';return`${Math.round(mm/(w||24)*10)/10}x 망원`}
+function lensName(kind,mm,w){if(kind==='uw')return'0.5x 초광각';if(kind==='w')return'1x 메인';return`${Math.round(mm/(w||24))}x 망원`}
 function toast(t,ms){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,ms||2600)}
 function srcSize(){if(src==='live')return[V.videoWidth,V.videoHeight];if(src==='photo'&&photo)return[photo.naturalWidth,photo.naturalHeight];return[0,0]}
 
@@ -240,17 +318,36 @@ function srcSize(){if(src==='live')return[V.videoWidth,V.videoHeight];if(src==='
 function osd(){
   const m=mode(),c=cam();
   $('f-cam').textContent=c.s;$('f-mode').textContent=m.n.replace(/ \(.*\)/,'');
-  $('f-codec').textContent=`${(c.codecs[P.codec]||c.codecs[0]).replace('REDCODE ','R ')} · ${ok(P.fps)?P.fps:24}`;
+  $('f-codec').textContent=(c.codecs[P.codec]||c.codecs[0]).replace('REDCODE ','R ').replace('Cinema RAW Light ','CRM ');$('f-fps').textContent=ok(P.fps)?P.fps:24;
+  const tt=$('f-title');tt.textContent='';const sp=document.createElement('span');if(P.title)sp.textContent=P.title;else{sp.textContent='작품 제목 입력';sp.className='ph'}tt.append(sp);
+  $('f-dev').textContent=model()[0].replace(/ \/.*$/,'')+' ▾';
+  const st=[P.sc&&'S'+P.sc,P.cut&&'C'+P.cut].filter(Boolean).join(' ');$('f-scene').textContent=st||'S#';
   $('f-lens').textContent=`${Math.round(fl()*10)/10}mm`;$('f-ratio').textContent=ratioLabel();
-  const ls=model()[1],x=ls[P.lk]||ls[0],w=(ls.find(y=>y[0]==='w')||[0,24])[1];$('f-phone').textContent=`${lensName(x[0],x[1],w).split(' ')[0]} · ${peq()}mm`;
+  const ls=model()[1],w=(ls.find(y=>y[0]==='w')||[0,24])[1];
+  $('pls').innerHTML=ls.map((x,i)=>{const t=lensName(x[0],x[1],w).split(' ')[0],on=i===P.lk;return`<button data-plens="${i}" aria-pressed="${on}" aria-label="폰 ${t} ${x[1]}mm">${on?t:t.replace('x','').replace(/^0/,'')}</button>`}).join('');
+  $('f-look').textContent=lookText(true);
 }
+function applyOrient(){
+  const app=$('app'),W=innerWidth,H=innerHeight,vl=W>H,demoM=!!window.TESTSHOT_DEMO;let rot=0,L=false;
+  if(P.orient==='p'){L=vl&&H<=620;if(demoM&&vl)try{parent.postMessage({testshot:'port'},'*')}catch(e){}}
+  else if(vl||demoM){L=true;if(demoM&&!vl)try{parent.postMessage({testshot:'land'},'*')}catch(e){}}
+  else{rot=P.orient==='r'?-90:90;L=true}
+  appRot=rot;app.classList.toggle('L',L);app.classList.toggle('rot',!!rot);
+  if(rot)Object.assign(app.style,{width:H+'px',height:W+'px',transform:`translate(-50%,-50%) rotate(${rot}deg)`,padding:rot===90?'6px 10px 8px 48px':'6px 48px 8px 10px'});
+  else app.removeAttribute('style');
+  const cyc=!vl&&!demoM;
+  $('ori').textContent=P.orient==='p'?'⟲ 가로':(cyc&&P.orient==='l'?'⇅ 뒤집기':'▯ 세로');
+}
+$('ori').addEventListener('click',()=>{const cyc=innerWidth<=innerHeight&&!window.TESTSHOT_DEMO;
+  P.orient=P.orient==='p'?'l':(cyc&&P.orient==='l'?'r':'p');save();applyOrient();setTimeout(layout,60)});
 function layout(){
   const m=mode(),f=fl(),ar=m.w/m.h,st=$('stage'),vp=$('vp');
   const bw=st.clientWidth-16,bh=st.clientHeight-16;let w=Math.min(bw,bh*ar);if(w<40)w=Math.max(40,bw);
   vp.style.width=w+'px';vp.style.height=w/ar+'px';
   const cw=w,ch=w/ar,[sw,sh]=srcSize(),el=src==='photo'?ST:V;let missing=false,portrait=false;
-  if(sw&&sh){const ppm=Math.max(sw,sh)/34.62,s=cw/(peq()*m.w/f*ppm),dw=sw*s,dh=sh*s,l=(cw-dw)/2,t=(ch-dh)/2;
-    Object.assign(el.style,{width:dw+'px',height:dh+'px',left:l+'px',top:t+'px'});missing=l>1||t>1;portrait=sh>sw}
+  if(sw&&sh){const vr=src==='live'?-appRot:0,ppm=Math.max(sw,sh)/34.62,s=cw/(peq()*m.w/f*ppm),dw=sw*s,dh=sh*s,ew=vr?dh:dw,eh=vr?dw:dh;
+    const st={width:dw+'px',height:dh+'px',left:(cw-dw)/2+'px',top:(ch-dh)/2+'px',transform:vr?`rotate(${vr}deg)`:''};Object.assign(el.style,st);Object.assign(PC.style,st);missing=(cw-ew)/2>1||(ch-eh)/2>1;portrait=eh>ew}
+  const lk=lookOn()&&src!=='none'&&glInit();PC.hidden=!lk;V.style.opacity=lk?0:1;if(src==='photo')ST.style.opacity=lk?0:1;dirty=true;if(lk)ensureLut();
   const F=$('fl');
   if(P.ratio==='full'){Object.assign(F.style,{left:'0',top:'0',width:'100%',height:'100%'});F.classList.remove('dim');$('tag').hidden=true}
   else{const r=+P.ratio;let fw=100,fh=100;if(r>ar)fh=ar/r*100;else fw=r/ar*100;
@@ -311,8 +408,29 @@ $('go').addEventListener('click',()=>{sensors();startCam(P.dev||null)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&src==='live')resume()});
 addEventListener('pageshow',()=>{if(src==='live')resume()});
 V.addEventListener('loadedmetadata',layout);V.addEventListener('resize',layout);
-addEventListener('resize',()=>setTimeout(layout,120));
+addEventListener('resize',()=>{applyOrient();setTimeout(layout,120)});
+function demo(){
+  if(P.fl===18)P.fl=25;
+  const c=document.createElement('canvas');c.width=2400;c.height=1800;const g=c.getContext('2d');
+  let gr=g.createLinearGradient(0,0,0,1300);gr.addColorStop(0,'#cdbca6');gr.addColorStop(1,'#a08d78');g.fillStyle=gr;g.fillRect(0,0,2400,1300);
+  gr=g.createLinearGradient(0,1250,0,1800);gr.addColorStop(0,'#6b5341');gr.addColorStop(1,'#3e2f24');g.fillStyle=gr;g.fillRect(0,1250,2400,550);
+  g.fillStyle='#e9eef1';g.fillRect(1500,280,560,760);g.fillStyle='#7d6a58';g.fillRect(1500,640,560,16);g.fillRect(1772,280,16,760);
+  g.strokeStyle='#5e4d3e';g.lineWidth=22;g.strokeRect(1500,280,560,760);
+  gr=g.createRadialGradient(1780,660,40,1780,660,900);gr.addColorStop(0,'rgba(255,250,235,.35)');gr.addColorStop(1,'rgba(255,250,235,0)');g.fillStyle=gr;g.fillRect(0,0,2400,1800);
+  g.fillStyle='#4a3829';g.fillRect(220,420,460,840);const bk=['#8c3b2f','#3f5a6b','#c9a24a','#5b6b3a','#2f2f3a','#a35d3b'];
+  for(let r=0;r<3;r++){g.fillStyle='#5e4836';g.fillRect(240,560+r*240,420,18);for(let i=0;i<9;i++){g.fillStyle=bk[(i+r)%6];g.fillRect(260+i*44,440+r*240+(i%3)*12,34,120-(i%3)*12)}}
+  g.fillStyle='#2a2a2a';g.fillRect(2190,520,12,760);g.beginPath();g.moveTo(2120,520);g.lineTo(2272,520);g.lineTo(2236,420);g.lineTo(2156,420);g.closePath();g.fillStyle='#efe3c8';g.fill();
+  g.fillStyle='#29323d';g.beginPath();g.moveTo(860,1800);g.lineTo(930,1130);g.quadraticCurveTo(1200,1000,1470,1130);g.lineTo(1540,1800);g.closePath();g.fill();
+  g.fillStyle='#d8d2c6';g.beginPath();g.moveTo(1090,1060);g.quadraticCurveTo(1200,1180,1310,1060);g.lineTo(1290,1230);g.quadraticCurveTo(1200,1270,1110,1230);g.closePath();g.fill();
+  g.fillStyle='#c48f74';g.fillRect(1150,940,100,140);g.beginPath();g.ellipse(1200,770,150,190,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#2b211c';g.beginPath();g.ellipse(1200,650,160,110,0,Math.PI,0);g.fill();g.beginPath();g.ellipse(1200,880,135,95,0,0,Math.PI);g.fill();
+  g.fillStyle='#3d5a3a';for(let i=0;i<7;i++){g.beginPath();g.ellipse(120+i*30,1200-i*40,60,140,(i-3)*.25,0,Math.PI*2);g.fill()}g.fillStyle='#6d4b33';g.fillRect(60,1290,220,200);
+  const im=new Image();
+  im.onload=()=>{photo=im;photoAt=new Date();ST.src=im.src;ST.hidden=false;V.hidden=true;src='photo';$('start').hidden=true;$('shutter').disabled=false;$('live').classList.add('on');layout()};
+  im.src=c.toDataURL('image/jpeg',0.9);
+}
 async function boot(){
+  if(window.TESTSHOT_DEMO){demo();return}
   let state='prompt';
   try{if(navigator.permissions&&navigator.permissions.query)state=(await navigator.permissions.query({name:'camera'})).state}catch(e){}
   if(state==='denied'){showStart('카메라 권한이 꺼져 있어요. 아이폰 설정 → 앱 → Safari → 카메라를 ‘허용’으로 바꾼 뒤 눌러주세요.');return}
@@ -328,16 +446,108 @@ $('pick').addEventListener('change',e=>{
   im.src=URL.createObjectURL(file);
 });
 
+
+/* ---------- look: log curves, gamut, LUT (WebGL) ---------- */
+const LOGS={logc3:{n:'ARRI LogC3',id:0,g:'awg3'},logc4:{n:'ARRI LogC4',id:1,g:'awg4'},slog3:{n:'S-Log3',id:2,g:'sg3c'},l3g10:{n:'RED Log3G10',id:3,g:'rwg'},
+ clog2:{n:'Canon Log 2',id:4,g:'cg'},clog3:{n:'Canon Log 3',id:5,g:'cg'},bmd5:{n:'BMD Film Gen5',id:6,g:'bmd5'},dlog:{n:'DJI D-Log',id:7,g:'dg'}};
+const CAMLOG={komodo:['l3g10'],minilf:['logc3'],mini:['logc3'],venice:['slog3'],venice2:['slog3'],burano:['slog3'],fx6:['slog3'],fx5:['slog3'],fx3:['slog3'],fx30:['slog3'],
+ c50:['clog2','clog3'],r6v:['clog2','clog3'],pyxis6k:['bmd5'],pyxis12k:['bmd5'],ronin4d:['dlog']};
+const LUTHINT={komodo:'RED IPP2 출력 변환 LUT (RWG/Log3G10 → Rec.709)',minilf:'ARRI LogC3 → Rec.709 LUT',mini:'ARRI LogC3 → Rec.709 LUT',venice:'Sony S-Log3/S-Gamut3.Cine → s709 또는 709 LUT',venice2:'Sony S-Log3 → s709 LUT',burano:'Sony S-Log3 → s709 LUT',fx6:'Sony S-Log3 → s709 / 709 LUT',fx5:'Sony S-Log3 → s709 / 709 LUT',fx3:'Sony S-Log3 → s709 / 709 LUT',fx30:'Sony S-Log3 → s709 / 709 LUT',
+ c50:'Canon Log 2/3 → BT.709 LUT',r6v:'Canon Log 2/3 → BT.709 LUT',pyxis6k:'Blackmagic Film Gen5 → Video(Rec.709) LUT',pyxis12k:'Blackmagic Film Gen5 → Video(Rec.709) LUT',ronin4d:'DJI D-Log → Rec.709 LUT'};
+const PRIM={r709:[.64,.33,.30,.60,.15,.06],awg3:[.684,.313,.221,.848,.0861,-.102],awg4:[.7347,.2653,.1424,.8576,.0991,-.0308],sg3c:[.766,.275,.225,.800,.089,-.087],
+ rwg:[.780308,.304253,.121595,1.493994,.095612,-.084589],cg:[.74,.27,.17,1.14,.08,-.10],bmd5:[.7177,.3171,.2280,.8616,.1006,-.0820],dg:[.71,.31,.21,.88,.09,-.08]};
+function inv3(m){const[a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det=a*A+b*B+c*C;
+ return[A/det,-(b*i-c*h)/det,(b*f-c*e)/det,B/det,(a*i-c*g)/det,-(a*f-c*d)/det,C/det,-(a*h-b*g)/det,(a*e-b*d)/det]}
+function mul3(m,n){const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r[i*3+j]=m[i*3]*n[j]+m[i*3+1]*n[3+j]+m[i*3+2]*n[6+j];return r}
+function toXYZ(p){const[xr,yr,xg,yg,xb,yb]=p,X=(x,y)=>[x/y,1,(1-x-y)/y],R=X(xr,yr),G=X(xg,yg),B=X(xb,yb),W=X(.3127,.3290);
+ const M=[R[0],G[0],B[0],R[1],G[1],B[1],R[2],G[2],B[2]],iv=inv3(M),S=[iv[0]*W[0]+iv[1]*W[1]+iv[2]*W[2],iv[3]*W[0]+iv[4]*W[1]+iv[5]*W[2],iv[6]*W[0]+iv[7]*W[1]+iv[8]*W[2]];
+ return[M[0]*S[0],M[1]*S[1],M[2]*S[2],M[3]*S[0],M[4]*S[1],M[5]*S[2],M[6]*S[0],M[7]*S[1],M[8]*S[2]]}
+function gamutM(g){return mul3(inv3(toXYZ(PRIM[g])),toXYZ(PRIM.r709))}
+const L4a=(262144-16)/117.45,L4b=(1023-95)/1023,L4c=95/1023,L4s=(7*Math.LN2*Math.pow(2,7-14*L4c/L4b))/(L4a*L4b),L4t=(Math.pow(2,14*(-L4c/L4b)+6)-64)/L4a;
+const f=x=>'('+x.toFixed(9)+')';
+const FS=`precision highp float;varying vec2 v;uniform sampler2D T;uniform sampler2D L;uniform float N;uniform mat3 M;uniform int C;uniform int MD;
+float lg(float x){return log(x)/2.302585093;}
+float lin(float c){return c<=0.04045?c/12.92:pow((c+0.055)/1.055,2.4);}
+float enc(float x){
+ if(C==0){return x>0.010591?0.247190*lg(5.555556*x+0.052272)+0.385537:5.367655*x+0.092809;}
+ if(C==1){return x>=${f(L4t)}?(log2(${f(L4a)}*x+64.0)-6.0)/14.0*${f(L4b)}+${f(L4c)}:(x-${f(L4t)})/${f(L4s)};}
+ if(C==2){return x>=0.01125?(420.0+lg((x+0.01)/0.19)*261.5)/1023.0:(x*(171.2102946929-95.0)/0.01125+95.0)/1023.0;}
+ if(C==3){float y=x+0.01;return y<0.0?y*15.1927:0.224282*lg(y*155.975327+1.0);}
+ if(C==4){float y=x/0.9;return y<0.0?-0.24136077*lg(-y*87.09937546+1.0)+0.092864125:0.24136077*lg(y*87.09937546+1.0)+0.092864125;}
+ if(C==5){float y=x/0.9;if(y<-0.014)return -0.36726845*lg(-y*14.98325+1.0)+0.12240537;if(y<=0.014)return 1.9754798*y+0.12512219;return 0.36726845*lg(y*14.98325+1.0)+0.12783901;}
+ if(C==6){return x<0.005?8.283605932*x+0.092465753:0.086928761*log(x+0.005494072)+0.530013339;}
+ return x<=0.0078?6.025*x+0.0929:lg(x*0.9892+0.0108)*0.256663+0.584555;}
+vec3 lut(vec3 c){c=clamp(c,0.0,1.0);vec3 s=c*(N-1.0);float b0=floor(s.b);float b1=min(b0+1.0,N-1.0);float fb=s.b-b0;
+ vec2 u0=vec2((s.r+0.5+b0*N)/(N*N),(s.g+0.5)/N);vec2 u1=vec2((s.r+0.5+b1*N)/(N*N),(s.g+0.5)/N);return mix(texture2D(L,u0).rgb,texture2D(L,u1).rgb,fb);}
+void main(){vec3 c=texture2D(T,v).rgb;vec3 l=vec3(lin(c.r),lin(c.g),lin(c.b));
+ if(MD==3){vec3 x=l*0.9;vec3 t=(x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14);gl_FragColor=vec4(pow(clamp(t,0.0,1.0),vec3(1.0/2.2)),1.0);return;}
+ vec3 g=max(M*l,vec3(-0.01));vec3 e=vec3(enc(g.r),enc(g.g),enc(g.b));if(MD==2)e=lut(e);gl_FragColor=vec4(clamp(e,0.0,1.0),1.0);}`;
+const VS='attribute vec2 p;varying vec2 v;void main(){v=vec2((p.x+1.0)*0.5,(1.0-p.y)*0.5);gl_Position=vec4(p,0.0,1.0);}';
+const PC=$('pc');let gl=null,prog=null,texS=null,texL=null,U={},lutCur=null,lutKey='',maxTex=4096,dirty=true;
+function glInit(){
+  if(gl)return true;
+  try{gl=PC.getContext('webgl',{preserveDrawingBuffer:true,premultipliedAlpha:false})}catch(e){gl=null}
+  if(!gl)return false;
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  try{prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog)}catch(e){gl=null;return false}
+  gl.useProgram(prog);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const pl=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
+  ['T','L','N','M','C','MD'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));
+  const mk=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(w=>gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE));
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t};
+  texS=mk();texL=mk();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
+  maxTex=gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096;return true;
+}
+const curLog=()=>{const l=CAMLOG[P.cam]||['slog3'];return LOGS[(P.logc||{})[P.cam]]&&l.includes(P.logc[P.cam])?P.logc[P.cam]:l[0]};
+const curLut=()=>(P.lutSel||{})[P.cam]||'builtin';
+const lookOn=()=>P.look!=='phone';
+function lookText(short){if(P.look==='phone')return short?'폰 기본':'';const n=LOGS[curLog()].n;if(P.look==='log')return n;
+  const l=curLut();return `${short?n.replace(/^(ARRI|RED|Canon|BMD|DJI) /,''):n} → 709${l==='builtin'?(short?'':' (기본 근사)'):' LUT'}`}
+async function ensureLut(){
+  const key=P.look==='709'&&curLut()!=='builtin'?curLut():'';if(key===lutKey)return;
+  lutKey=key;lutCur=null;if(!key||!glInit())return;const rec=await DB.getLut(+key);
+  if(!rec){P.lutSel[P.cam]='builtin';save();lutKey='';return}
+  lutCur=rec;gl.bindTexture(gl.TEXTURE_2D,texL);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,rec.n*rec.n,rec.n,0,gl.RGBA,gl.UNSIGNED_BYTE,rec.data);dirty=true;
+}
+function render(){
+  if(!lookOn()||src==='none'||!glInit())return false;
+  const im=src==='photo'?photo:V,[sw,sh]=srcSize();if(!sw)return false;
+  const k=Math.min(1,2048/Math.max(sw,sh)),w=Math.round(sw*k),h=Math.round(sh*k);
+  if(PC.width!==w||PC.height!==h){PC.width=w;PC.height=h}
+  gl.viewport(0,0,w,h);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texS);
+  try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)}catch(e){return false}
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texL);
+  const lg=LOGS[curLog()],m=gamutM(lg.g),md=P.look==='log'?1:(lutCur?2:3);
+  gl.uniform1i(U.T,0);gl.uniform1i(U.L,1);gl.uniform1f(U.N,lutCur?lutCur.n:1);gl.uniform1i(U.C,lg.id);gl.uniform1i(U.MD,md);
+  gl.uniformMatrix3fv(U.M,false,[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]]);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);dirty=false;return true;
+}
+function loop(){if(lookOn()&&(src==='live'||dirty))render();requestAnimationFrame(loop)}
+function parseCube(txt){
+  let n=0,mn=[0,0,0],mx=[1,1,1];const v=[];
+  for(const raw of txt.split(/\r?\n/)){const l=raw.trim();if(!l||l[0]==='#')continue;
+    if(/^LUT_3D_SIZE/i.test(l)){n=parseInt(l.split(/\s+/)[1],10);continue}
+    if(/^DOMAIN_MIN/i.test(l)){mn=l.split(/\s+/).slice(1,4).map(Number);continue}
+    if(/^DOMAIN_MAX/i.test(l)){mx=l.split(/\s+/).slice(1,4).map(Number);continue}
+    if(/^[A-Za-z_]/.test(l))continue;const p=l.split(/\s+/).map(Number);if(p.length>=3&&p.every(isFinite))v.push(p[0],p[1],p[2])}
+  if(!n||n<2||v.length<n*n*n*3)throw new Error('3D LUT(.cube) 형식이 아니에요');
+  const d=new Uint8Array(n*n*n*4),W=n*n;
+  for(let b=0;b<n;b++)for(let g=0;g<n;g++)for(let r=0;r<n;r++){const i=(r+g*n+b*n*n)*3,o=((g*W)+(r+b*n))*4;
+    for(let c=0;c<3;c++)d[o+c]=Math.max(0,Math.min(255,Math.round((v[i+c]-mn[c])/((mx[c]-mn[c])||1)*255)));d[o+3]=255}
+  return{n,data:d};
+}
+
 /* ---------- composite ---------- */
 const cv=document.createElement('canvas'),cx=cv.getContext('2d');
 function fit(t,maxW,size,font){let s=size;cx.font=font.replace('$',s);while(cx.measureText(t).width>maxW&&s>12){s--;cx.font=font.replace('$',s)}return s}
 function txt(t,x,y,size,font,col,align){cx.textAlign=align||'left';cx.fillStyle=col;cx.font=font.replace('$',size);cx.fillText(t,x,y)}
+function sceneText(){const a=[P.sc&&'S#'+P.sc,P.cut&&'C'+P.cut,P.take&&'T'+P.take].filter(Boolean).join(' ');return [a,P.memo].filter(Boolean).join('  ·  ')}
 function compose(){
-  const c=cam(),m=mode(),f=fl(),pq=peq(),[sw,sh]=srcSize(),im=src==='photo'?photo:V;
-  const CW=2000,IH=Math.round(CW*m.h/m.w),BH=190;cv.width=CW;cv.height=IH+BH;
+  const c=cam(),m=mode(),f=fl(),pq=peq(),[sw,sh]=srcSize(),lk=lookOn()&&render(),im=lk?PC:(src==='photo'?photo:V);
+  const CW=2000,IH=Math.round(CW*m.h/m.w),BH=218;cv.width=CW;cv.height=IH+BH;
   cx.fillStyle='#16191c';cx.fillRect(0,0,CW,IH);cx.strokeStyle='rgba(255,255,255,.05)';cx.lineWidth=14;
   for(let x=-IH;x<CW;x+=48){cx.beginPath();cx.moveTo(x,IH);cx.lineTo(x+IH,0);cx.stroke()}
-  if(sw&&sh){const ppm=Math.max(sw,sh)/34.62,s=CW/(pq*m.w/f*ppm),dw=sw*s,dh=sh*s;cx.drawImage(im,(CW-dw)/2,(IH-dh)/2,dw,dh)}
+  if(sw&&sh){const vr=src==='live'?-appRot:0,ppm=Math.max(sw,sh)/34.62,s=CW/(pq*m.w/f*ppm),dw=sw*s,dh=sh*s;cx.save();cx.translate(CW/2,IH/2);cx.rotate(vr*Math.PI/180);cx.drawImage(im,-dw/2,-dh/2,dw,dh);cx.restore()}
   if(P.ratio!=='full'){const r=+P.ratio,fr=m.w/m.h;let fw,fh;if(r>fr){fw=CW;fh=CW/r}else{fh=IH;fw=IH*r}
     const fx=(CW-fw)/2,fy=(IH-fh)/2;cx.fillStyle='rgba(0,0,0,.55)';
     cx.fillRect(0,0,CW,fy);cx.fillRect(0,fy+fh,CW,IH-fy-fh);cx.fillRect(0,fy,fx,fh);cx.fillRect(fx+fw,fy,CW-fx-fw,fh);
@@ -347,29 +557,39 @@ function compose(){
   else{cx.strokeStyle='#ff3b30';cx.lineWidth=3;cx.strokeRect(1.5,1.5,CW-3,IH-3)}
   const y=IH;cx.fillStyle='#fff';cx.fillRect(0,y,CW,BH);cx.fillStyle='#ff3b30';cx.fillRect(0,y,CW,5);
   const d=src==='photo'&&photoAt?photoAt:new Date();
-  txt('TEST SHOT',40,y+66,46,'600 $px "Barlow Condensed",sans-serif','#111');txt(stamp(d),40,y+106,28,'500 $px "Barlow Condensed",sans-serif','#555');
-  if(P.memo){const s=fit(P.memo,400,28,'600 $px "IBM Plex Sans KR",sans-serif');txt(P.memo,40,y+150,s,'600 $px "IBM Plex Sans KR",sans-serif','#111')}
+  if(P.title){const s=fit(P.title,410,40,'600 $px "IBM Plex Sans KR",sans-serif');txt(P.title,40,y+62,s,'600 $px "IBM Plex Sans KR",sans-serif','#111')}
+  else txt('TEST SHOT',40,y+64,46,'600 $px "Barlow Condensed",sans-serif','#111');
+  txt(stamp(d)+(P.title?'  ·  TEST SHOT':''),40,y+100,26,'500 $px "Barlow Condensed",sans-serif','#555');
+  const scn=sceneText();
+  if(scn){const s=fit(scn,410,26,'600 $px "IBM Plex Sans KR",sans-serif');txt(scn,40,y+142,s,'600 $px "IBM Plex Sans KR",sans-serif','#111')}
+  const cr=[P.dir&&'감독 '+P.dir,P.dp&&'DP '+P.dp,P.pd&&'PD '+P.pd].filter(Boolean).join('  ·  ');
+  if(cr){const s=fit(cr,410,24,'400 $px "IBM Plex Sans KR",sans-serif');txt(cr,40,y+(scn?182:142),s,'400 $px "IBM Plex Sans KR",sans-serif','#444')}
   const mm=(Math.round(f*10)/10)+'mm';cx.font='600 120px "Barlow Condensed",sans-serif';const rw=cx.measureText(mm).width;
-  txt(mm,CW-40,y+136,120,'600 $px "Barlow Condensed",sans-serif','#111','right');let rx=CW-40-rw-40;
+  txt(mm,CW-40,y+148,120,'600 $px "Barlow Condensed",sans-serif','#111','right');let rx=CW-40-rw-40;
   if(src==='live'&&tilt!=null){const bx=rx-150;
-    txt('TILT',bx,y+70,24,'600 $px "Barlow Condensed",sans-serif','#777','center');txt(`${tilt>0?'+':''}${Math.round(tilt)}°`,bx,y+110,36,'600 $px "Barlow Condensed",sans-serif','#111','center');
-    if(head!=null){txt(DIRS[Math.round(head/45)%8],bx+90,y+70,24,'600 $px "Barlow Condensed",sans-serif','#777','center');txt(`${Math.round(head)}°`,bx+90,y+110,36,'600 $px "Barlow Condensed",sans-serif','#111','center')}
+    txt('TILT',bx,y+82,24,'600 $px "Barlow Condensed",sans-serif','#777','center');txt(`${tilt>0?'+':''}${Math.round(tilt)}°`,bx,y+122,36,'600 $px "Barlow Condensed",sans-serif','#111','center');
+    if(head!=null){txt(DIRS[Math.round(head/45)%8],bx+90,y+82,24,'600 $px "Barlow Condensed",sans-serif','#777','center');txt(`${Math.round(head)}°`,bx+90,y+122,36,'600 $px "Barlow Condensed",sans-serif','#111','center')}
     rx=bx-80}
   const x0=490,maxW=rx-x0;
   const l1=`${c.name}  |  ${m.n}  |  ${ratioLabel()}`;
   const l2=`${P.lens?P.lens+'  |  ':''}H ${deg(m.w,f).toFixed(1)}°  V ${deg(m.h,f).toFixed(1)}°  D ${deg(Math.hypot(m.w,m.h),f).toFixed(1)}°`;
-  const l3=`${m.r}  ·  ${c.codecs[P.codec]||c.codecs[0]}  ·  ${ok(P.fps)?P.fps:24}fps  ·  센서 ${m.w}×${m.h}mm${m.a?' ≈':''}`;
-  let s=fit(l1,maxW,36,'600 $px "IBM Plex Sans KR",sans-serif');txt(l1,x0,y+62,s,'600 $px "IBM Plex Sans KR",sans-serif','#111');
-  s=fit(l2,maxW,30,'400 $px "IBM Plex Sans KR",sans-serif');txt(l2,x0,y+108,s,'400 $px "IBM Plex Sans KR",sans-serif','#333');
-  s=fit(l3,maxW,25,'400 $px "IBM Plex Sans KR",sans-serif');txt(l3,x0,y+150,s,'400 $px "IBM Plex Sans KR",sans-serif','#666');
-  cx.fillStyle='#e3e3e3';cx.fillRect(x0-30,y+30,2,BH-56);
+  const l3=`${m.r}  ·  ${c.codecs[P.codec]||c.codecs[0]}  ·  ${ok(P.fps)?P.fps:24}fps${lookOn()?'  ·  '+lookText():''}  ·  센서 ${m.w}×${m.h}mm${m.a?' ≈':''}`;
+  let s=fit(l1,maxW,36,'600 $px "IBM Plex Sans KR",sans-serif');txt(l1,x0,y+74,s,'600 $px "IBM Plex Sans KR",sans-serif','#111');
+  s=fit(l2,maxW,30,'400 $px "IBM Plex Sans KR",sans-serif');txt(l2,x0,y+120,s,'400 $px "IBM Plex Sans KR",sans-serif','#333');
+  s=fit(l3,maxW,25,'400 $px "IBM Plex Sans KR",sans-serif');txt(l3,x0,y+162,s,'400 $px "IBM Plex Sans KR",sans-serif','#666');
+  cx.fillStyle='#e3e3e3';cx.fillRect(x0-30,y+30,2,BH-60);
   return new Promise(res=>cv.toBlob(b=>res(b),'image/jpeg',0.92));
 }
 
 /* ---------- storage ---------- */
 const DB={db:null,mem:[],
-  open(){return new Promise(res=>{try{const r=indexedDB.open('testshot',1);r.onupgradeneeded=()=>r.result.createObjectStore('shots',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
-  req(m,fn){return new Promise(res=>{if(!this.db)return res(null);try{const q=fn(this.db.transaction('shots',m).objectStore('shots'));q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})},
+  open(){return new Promise(res=>{try{const r=indexedDB.open('testshot',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('shots'))d.createObjectStore('shots',{keyPath:'id',autoIncrement:true});if(!d.objectStoreNames.contains('luts'))d.createObjectStore('luts',{keyPath:'id',autoIncrement:true})};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
+  lmem:[],
+  async addLut(o){if(!this.db){o.id=Date.now();this.lmem.push(o);return o.id}return this.req('readwrite',s=>s.add(o),'luts')},
+  async getLut(id){if(!this.db)return this.lmem.find(x=>x.id===id)||null;return this.req('readonly',s=>s.get(id),'luts')},
+  async lutList(cam){const a=!this.db?this.lmem:((await this.req('readonly',s=>s.getAll(),'luts'))||[]);return a.filter(x=>x.cam===cam).map(x=>({id:x.id,name:x.name,n:x.n}))},
+  async delLut(id){if(!this.db){this.lmem=this.lmem.filter(x=>x.id!==id);return}await this.req('readwrite',s=>s.delete(id),'luts')},
+  req(m,fn,st){st=st||'shots';return new Promise(res=>{if(!this.db)return res(null);try{const q=fn(this.db.transaction(st,m).objectStore(st));q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})},
   async add(o){if(!this.db){o.id=Date.now();this.mem.unshift(o);return}await this.req('readwrite',s=>s.add(o))},
   async all(){if(!this.db)return this.mem;return((await this.req('readonly',s=>s.getAll()))||[]).reverse()},
   async del(id){if(!this.db){this.mem=this.mem.filter(x=>x.id!==id);return}await this.req('readwrite',s=>s.delete(id))}
@@ -389,7 +609,7 @@ $('shutter').addEventListener('click',async()=>{
   if(src==='none')return;$('shutter').disabled=true;
   try{const b=await compose();if(!b)throw 0;const d=new Date();
     const name=`TestShot_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}_${fl()}mm.jpg`;
-    cur={blob:b,name,label:`${cam().s} · ${mode().n} · ${fl()}mm`};await DB.add({...cur,t:Date.now()});refreshThumb();open('result');
+    cur={blob:b,name,label:[sceneText(),`${cam().s} ${fl()}mm`].filter(Boolean).join(' · ')};await DB.add({...cur,t:Date.now()});refreshThumb();open('result');
   }catch(e){toast('찍기에 실패했어요. 다시 눌러주세요.')}
   $('shutter').disabled=false;
 });
@@ -403,22 +623,36 @@ function body(k){
   const c=cam(),m=mode();
   if(k==='cam')return head_('카메라')+`<div class="list">${Object.entries(CAMS).map(([id,x])=>opt('cam',id,x.name,`${x.modes[0].w}×${x.modes[0].h}mm`,id===P.cam)).join('')}</div>`;
   if(k==='mode')return head_(`${c.s} 포맷`)+`<div class="list">${c.modes.map((x,i)=>opt('mode',i,esc(x.n),`${x.r} · ${x.w}×${x.h}mm${x.a?' ≈':''}`,i===P.mode)).join('')}</div><p class="hint">≈ 는 크롭 배율로 계산한 근사값이에요.</p>`;
-  if(k==='codec')return head_('코덱 · 프레임레이트')+`<p class="lab">코덱</p><div class="chips">${c.codecs.map((x,i)=>chip('codec',i,esc(x),i===P.codec,1)).join('')}</div>
-    <p class="lab">프레임레이트</p><div class="chips">${FPSS.map(x=>chip('fps',x,x,x===P.fps)).join('')}</div>
+  if(k==='codec')return head_('코덱')+`<div class="list">${c.codecs.map((x,i)=>opt('codec',i,esc(x),'',i===P.codec)).join('')}</div>`;
+  if(k==='fps')return head_('프레임레이트')+`<div class="chips">${FPSS.map(x=>chip('fps',x,x,x===P.fps)).join('')}</div>
     <div class="row"><input class="num" id="in-fps" type="number" inputmode="decimal" step="any" value="${ok(P.fps)?P.fps:''}" aria-label="프레임레이트 직접 입력"><span>fps</span></div>`;
+  if(k==='proj')return head_('작품 정보')+`<p class="lab">작품 제목</p><input id="in-title" type="text" maxlength="40" placeholder="예: 겨울의 끝" value="${esc(P.title)}">
+    <div class="row"><div style="flex:1;display:grid;gap:8px"><p class="lab">감독</p><input id="in-dir" type="text" maxlength="24" placeholder="이름" value="${esc(P.dir)}"></div>
+    <div style="flex:1;display:grid;gap:8px"><p class="lab">촬영감독 (DP)</p><input id="in-dp" type="text" maxlength="24" placeholder="이름" value="${esc(P.dp)}"></div></div>
+    <p class="lab">PD</p><input id="in-pd" type="text" maxlength="24" placeholder="이름" value="${esc(P.pd)}">
+    <p class="hint">한 번 적으면 계속 유지돼요. 제목은 화면 맨 위에, 크레딧은 찍은 사진의 정보 바에 들어가요.</p><button class="btn" data-act="close">완료</button>`;
+  if(k==='look'){const ls=CAMLOG[P.cam]||['slog3'],cl=curLog();
+    return head_(`룩 · ${esc(c.s)}`)+`<div class="chips">${[['phone','폰 기본'],['log','Log'],['709','Log → Rec.709']].map(([v,l])=>chip('look',v,l,P.look===v,1)).join('')}</div>
+    <p class="lab">Log 곡선</p><div class="chips">${ls.map(id=>chip('logc',id,LOGS[id].n,id===cl,1)).join('')}</div>
+    <p class="lab">Rec.709 변환</p><div class="list" id="lutList">${opt('lutsel','builtin','기본 709 (근사)','LUT 파일 없을 때',curLut()==='builtin')}</div>
+    <label class="btn" style="text-align:center;display:block">LUT 파일 불러오기 (.cube)<input class="vis" id="lutFile" type="file"></label>
+    <p class="hint">추천: ${esc(LUTHINT[P.cam]||'제조사 공식 Log → Rec.709 LUT')}. 제조사 홈페이지에서 무료로 받을 수 있어요. 불러온 LUT는 카메라별로 기억돼요.</p>
+    <p class="hint">폰 영상을 Log처럼 변환해 룩을 미리 보는 기능이에요. 폰에서 날아간 하이라이트는 되살아나지 않으니 노출 판단은 실제 카메라로 하세요.</p>`}
   if(k==='lens')return head_('렌즈 초점거리')+`<div class="chips">${FLS.map(x=>chip('fl',x,x,x===P.fl)).join('')}</div>
     <div class="row"><button class="step" data-act="flstep" data-v="-1" aria-label="1mm 줄이기">−</button><input class="num" id="in-fl" type="number" inputmode="decimal" step="any" value="${fl()}" aria-label="초점거리 직접 입력"><span>mm</span><button class="step" data-act="flstep" data-v="1" aria-label="1mm 늘리기">+</button></div>
     <p class="lab">렌즈 이름 (선택)</p><input id="in-lens" type="text" maxlength="40" placeholder="예: Zeiss Super Speeds" value="${esc(P.lens)}">
     <p class="hint">H ${deg(m.w,fl()).toFixed(1)}° · V ${deg(m.h,fl()).toFixed(1)}° · D ${deg(Math.hypot(m.w,m.h),fl()).toFixed(1)}° (${esc(m.n)})</p>`;
   if(k==='ratio')return head_('화면 비율 (프레임라인)')+`<div class="chips">${RATIOS.map(([v,l])=>chip('ratio',v,l,v===P.ratio)).join('')}</div>`;
   if(k==='phone'){const b=brand(),md=model(),w=(md[1].find(x=>x[0]==='w')||[0,24])[1];
-    return head_('폰 렌즈')+`<div class="chips">${Object.entries(PHONES).map(([id,x])=>chip('brand',id,x.name,id===P.brand,1)).join('')}</div>
+    return head_('폰 기종')+`<div class="chips">${Object.entries(PHONES).map(([id,x])=>chip('brand',id,x.name,id===P.brand,1)).join('')}</div>
     <p class="lab">기종</p><div class="chips">${b.models.map((x,i)=>chip('model',i,esc(x[0]),i===P.model,1)).join('')}</div>
     <p class="lab">렌즈</p><div class="list">${md[1].map((x,i)=>opt('plens',i,lensName(x[0],x[1],w),`${x[1]}mm${b.approx?' ≈':''}`,i===P.lk)).join('')}</div>
     <p class="lab">환산 초점거리 미세 조정</p><div class="row"><input class="num" id="in-peq" type="number" inputmode="decimal" step="any" value="${peq()}" aria-label="폰 렌즈 환산 초점거리"><span>mm</span></div>
     <p class="hint">${b.approx?'아이패드는 애플이 환산 초점거리를 공개하지 않아 근사값이에요. ':''}실제 촬영 화각과 다르면 숫자를 조금씩 바꿔 맞추세요. 아이폰은 렌즈를 고르면 실제 카메라도 그 렌즈로 바뀌어요.</p>
     <p class="lab">실제 카메라 장치</p><select id="in-dev"><option value="">자동</option></select>`}
-  if(k==='memo')return head_('씬 · 컷 메모')+`<input id="in-memo" type="text" maxlength="40" placeholder="예: S#12 C3 거실 와이드" value="${esc(P.memo)}"><p class="hint">정보 바 왼쪽 아래에 들어가요.</p><button class="btn" data-act="close">완료</button>`;
+  if(k==='memo')return head_('씬 · 컷')+`<div style="flex:1;display:grid;gap:8px"><p class="lab">씬</p><div class="row"><button class="step" data-act="snum" data-k="sc" data-v="-1" aria-label="씬 줄이기">−</button><input class="num" id="in-sc" type="text" inputmode="numeric" maxlength="6" value="${esc(P.sc)}" aria-label="씬"><button class="step" data-act="snum" data-k="sc" data-v="1" aria-label="씬 늘리기">+</button></div></div><div style="flex:1;display:grid;gap:8px"><p class="lab">컷</p><div class="row"><button class="step" data-act="snum" data-k="cut" data-v="-1" aria-label="컷 줄이기">−</button><input class="num" id="in-cut" type="text" inputmode="numeric" maxlength="6" value="${esc(P.cut)}" aria-label="컷"><button class="step" data-act="snum" data-k="cut" data-v="1" aria-label="컷 늘리기">+</button></div></div><div style="flex:1;display:grid;gap:8px"><p class="lab">테이크</p><div class="row"><button class="step" data-act="snum" data-k="take" data-v="-1" aria-label="테이크 줄이기">−</button><input class="num" id="in-take" type="text" inputmode="numeric" maxlength="6" value="${esc(P.take)}" aria-label="테이크"><button class="step" data-act="snum" data-k="take" data-v="1" aria-label="테이크 늘리기">+</button></div></div>
+    <p class="lab">메모 (선택)</p><input id="in-memo" type="text" maxlength="40" placeholder="예: 거실 와이드" value="${esc(P.memo)}">
+    <p class="hint">찍은 사진 정보 바에 ‘S#12 C3 T2 · 메모’처럼 들어가요.</p><button class="btn" data-act="close">완료</button>`;
   if(k==='gal')return head_(`보관함 ${shots.length}`)+(shots.length?`<div class="gal" id="galList"></div>`:'<p class="hint">아직 찍은 컷이 없어요.</p>')+'<p class="hint">이 폰의 앱 안에 저장돼요. 사진 앱에 남기려면 ‘공유’ → 이미지 저장.</p>';
   if(k==='result')return head_('테스트샷')+`<div class="res"><img id="resImg" alt="찍은 테스트샷"><div class="row"><button class="btn" data-act="share">저장·공유</button><button class="x" data-act="close">계속 찍기</button></div><p class="hint">공유 창에서 ‘이미지 저장’을 누르면 사진 앱에 들어가요. 이미지를 길게 눌러도 돼요.</p></div>`;
   if(k==='more')return head_('설정 · 정보')+`<div class="list">
@@ -435,11 +669,19 @@ async function open(k){
     const u=URL.createObjectURL(it.blob);urls.push(u);const f=document.createElement('figure'),im=document.createElement('img'),cp=document.createElement('figcaption'),sp=document.createElement('span'),a=document.createElement('button'),d=document.createElement('button');
     im.src=u;im.alt=it.label;im.loading='lazy';sp.textContent=it.label;a.textContent='공유';a.dataset.act='gshare';a.dataset.v=it.id;d.textContent='삭제';d.className='del';d.dataset.act='gdel';d.dataset.v=it.id;
     cp.append(sp,a,d);f.append(im,cp);g.append(f)})}
+  if(k==='look'){const box=$('lutList');(await DB.lutList(P.cam)).forEach(x=>{const r=document.createElement('div');r.className='lutrow';
+      const b=document.createElement('button');b.className='opt';b.dataset.act='lutsel';b.dataset.v=x.id;b.setAttribute('aria-pressed',String(curLut())===String(x.id));
+      const n=document.createElement('span');n.textContent=x.name;const e=document.createElement('em');e.textContent=x.n+'³';b.append(n,e);
+      const d=document.createElement('button');d.className='x';d.dataset.act='lutdel';d.dataset.v=x.id;d.textContent='삭제';r.append(b,d);box.append(r)});
+    $('lutFile').addEventListener('change',async e=>{const fl_=e.target.files[0];e.target.value='';if(!fl_)return;
+      try{const t=await fl_.text(),r=parseCube(t);if(glInit()&&r.n*r.n>maxTex)throw new Error('LUT 크기가 너무 커요 (33 또는 65 크기 권장)');
+        const id=await DB.addLut({name:fl_.name.replace(/\.cube$/i,''),cam:P.cam,n:r.n,data:r.data});P.lutSel[P.cam]=String(id);P.look='709';save();lutKey='x';await ensureLut();layout();rerender();toast('LUT를 불러왔어요')}
+      catch(err){toast(err.message||'LUT를 읽지 못했어요',3600)}})}
   if(k==='phone'){const sel=$('in-dev');(await devices()).filter(d=>!/front|전면|facing front/i.test(d.label)).forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||`카메라 ${i+1}`;sel.append(o)});sel.value=src==='live'?(P.dev||''):'';
     sel.addEventListener('change',e=>{P.dev=e.target.value;save();if(e.target.value)startCam(e.target.value)})}
   bindInputs();
   const f=sh.querySelector('[aria-pressed=true]')||sh.querySelector('button');if(f&&k!=='memo')f.focus({preventScroll:true});
-  if(k==='memo')$('in-memo').focus();
+  if(k==='proj')$('in-title').focus();
 }
 function close(){sc.hidden=true;which=''}
 function rerender(){const y=sh.scrollTop;open(which).then(()=>sh.scrollTop=y)}
@@ -450,6 +692,9 @@ function bindInputs(){
   on('in-lens',e=>{P.lens=e.target.value;save()});
   on('in-peq',e=>{const v=parseFloat(e.target.value);if(ok(v)){P.peq=v;save();layout()}});
   on('in-memo',e=>{P.memo=e.target.value;save()});
+  on('in-title',e=>{P.title=e.target.value;save();osd()});on('in-pd',e=>{P.pd=e.target.value;save()});
+  ['sc','cut','take'].forEach(k=>on('in-'+k,e=>{P[k]=e.target.value.trim();save();osd()}));
+ on('in-dir',e=>{P.dir=e.target.value;save()});on('in-dp',e=>{P.dp=e.target.value;save()});
 }
 async function switchPhoneLens(kind){
   if(src!=='live')return;
@@ -458,14 +703,20 @@ async function switchPhoneLens(kind){
   else if(!id&&kind!=='w')toast('이 기기에서는 해당 렌즈로 자동 전환이 안 돼요. ‘실제 카메라 장치’에서 직접 골라주세요.',3600);
 }
 document.addEventListener('click',async e=>{
+  const pl=e.target.closest('[data-plens]');if(pl){P.lk=+pl.dataset.plens;const x=model()[1][P.lk];P.peq=x[1];save();layout();switchPhoneLens(x[0]);return}
   const o=e.target.closest('[data-open]');if(o){open(o.dataset.open);return}
   if(e.target===sc){close();return}
   const b=e.target.closest('[data-act]');if(!b||!sh.contains(b))return;
   const a=b.dataset.act,v=b.dataset.v;
   if(a==='close')close();
-  else if(a==='cam'){P.cam=v;P.mode=0;P.codec=0;save();layout();close()}
+  else if(a==='cam'){P.cam=v;P.mode=0;P.codec=0;save();await ensureLut();layout();close()}
   else if(a==='mode'){P.mode=+v;save();layout();close()}
-  else if(a==='codec'){P.codec=+v;save();osd();rerender()}
+  else if(a==='look'){P.look=v;save();if(v!=='phone'&&!glInit())toast('이 기기에서는 룩 미리보기를 쓸 수 없어요');await ensureLut();layout();rerender()}
+  else if(a==='logc'){P.logc[P.cam]=v;save();layout();rerender()}
+  else if(a==='lutsel'){P.lutSel[P.cam]=v;if(P.look==='phone'||P.look==='log')P.look='709';save();await ensureLut();layout();rerender()}
+  else if(a==='lutdel'){await DB.delLut(+v);if(String(curLut())===String(v))P.lutSel[P.cam]='builtin';save();await ensureLut();layout();rerender()}
+  else if(a==='codec'){P.codec=+v;save();osd();close()}
+  else if(a==='snum'){const k=b.dataset.k,n=Math.max(1,(parseInt(P[k],10)||0)+(+v));P[k]=String(n);save();osd();$('in-'+k).value=P[k]}
   else if(a==='fps'){P.fps=+v;save();osd();close()}
   else if(a==='fl'){P.fl=+v;save();layout();close()}
   else if(a==='flstep'){P.fl=Math.max(1,Math.round(fl())+(+v));save();layout();$('in-fl').value=P.fl}
@@ -482,7 +733,7 @@ document.addEventListener('click',async e=>{
 $('galBtn').addEventListener('click',()=>open('gal'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sc.hidden)close()});
 
-layout();DB.open().then(refreshThumb);boot();
+applyOrient();layout();DB.open().then(()=>{refreshThumb();ensureLut().then(layout)});boot();requestAnimationFrame(loop);
 try{Promise.all([document.fonts.load('600 40px "Barlow Condensed"'),document.fonts.load('600 30px "IBM Plex Sans KR"')]).then(layout,()=>{})}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
