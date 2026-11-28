@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TestShot">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>촬영 노출 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 현장 도구, 차분하고 정확하게.
+   IDEA: 손에 쥔 노출계 — 흑연색 본체에 큰 판독값.
+   PICTURE: 큰 결과 숫자와 조리개 링(스톱별 필요 lux) 스트립.
+   COLOUR and TYPE: 흰 바탕, 흑연 패널, 탈리 레드 하나. Barlow Condensed 숫자 + IBM Plex Sans KR.
+   LAYOUT: 결과 패널 왼쪽(모바일은 위), 입력 오른쪽 한 열. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1012);--ink:light-dark(#15181b,#eceef0);--mute:light-dark(#5d646b,#9aa0a6);
+--line:light-dark(#e1e4e7,#2a2f34);--field:light-dark(#f4f5f6,#171a1d);--red:light-dark(#d1241c,#ff5a4f);
+--panel:#1c2024;--pink:#eef1ea;--pmute:#98a199;--pline:#343a40}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance;font-weight:600}
+.top p{margin:0;color:var(--mute)}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.modes button,.seg button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;min-height:44px;padding:8px 14px}
+.modes button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;padding-top:0}
+.out{background:var(--panel);color:var(--pink);border-radius:18px;padding:clamp(20px,3vw,32px);position:sticky;top:16px;box-shadow:0 1px 0 #ffffff14 inset,0 18px 40px -20px #0008}
+.out .lab{color:var(--pmute);font-size:14px}
+.big{font:600 clamp(60px,13vw,112px)/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:6px 0 4px;white-space:nowrap}
+.big small{font-size:.38em;color:var(--pmute);margin-left:6px}
+.sub{font-size:15px;color:var(--pink)}
+.note{font-size:14px;color:var(--pmute);margin-top:4px}
+.warn{margin-top:12px;padding:10px 12px;border-radius:10px;background:#d1241c26;border:1px solid #ff5a4f66;font-size:14px}
+.chip{display:inline-block;margin-top:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--pline);font-size:14px}
+.chip b{color:#ff7a70;font-weight:600}
+.ring{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:22px;border-top:1px solid var(--pline);padding-top:16px}
+.ring div{text-align:center;padding:8px 2px;border-radius:8px;font-variant-numeric:tabular-nums}
+.ring b{display:block;font:600 19px/1.1 "Barlow Condensed",sans-serif}
+.ring span{font-size:13px;color:var(--pmute);white-space:nowrap}
+.ring .on{background:#ff5a4f;color:#1c2024}.ring .on span{color:#1c2024}
+.ringcap{font-size:13px;color:var(--pmute);margin-top:8px}
+.formula{margin-top:16px;font-size:13px;color:var(--pmute);overflow-wrap:anywhere}
+.rows{margin-top:18px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:#ff5a4f}
+.bar i.f{background:#98a199}
+.bar em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.alt{border:1px solid var(--pline);border-radius:12px;padding:12px 14px;font-size:14px}
+.alt b{color:var(--pink)}
+.ins{display:grid;gap:18px}
+.f{display:grid;gap:8px}
+.f>label,.lab2{font-weight:600;font-size:15px}
+.labrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{flex:1 1 0;padding:8px 10px}
+.seg.sm button{min-height:36px;flex:none;padding:4px 12px;font-size:14px}
+.st,.row{display:flex;align-items:center;gap:6px}
+.st .b{width:48px;height:48px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:600 22px/1 system-ui;cursor:pointer}
+input{font:600 22px "Barlow Condensed",sans-serif;width:100%;height:48px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;padding:0 12px;text-align:center}
+.row input{text-align:left}
+.pre,.u{color:var(--mute);font-size:16px;flex:none}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.link{font:inherit;font-size:14px;border:0;background:none;color:var(--red);cursor:pointer;padding:6px 0;min-height:44px;text-align:left}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.foot p{margin:0 0 8px;max-width:70ch}
+[hidden]{display:none!important}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}.out{position:static}}
+@media(max-width:520px){.ring{grid-template-columns:repeat(5,minmax(0,1fr))}.bar{grid-template-columns:3.8em minmax(0,1fr) 5em}}
+@media(prefers-reduced-motion:no-preference){.ring div{transition:background .2s}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <p style="margin:0 0 10px"><a href="index.html" style="color:var(--red);text-decoration:none;display:inline-flex;min-height:44px;align-items:center">← 뷰파인더로</a></p>
+  <h1>촬영 노출 계산기</h1>
+  <p>측정한 조도(lux)와 카메라 세팅을 서로 바꿔 계산해요.</p>
+  <nav class="modes" aria-label="계산 모드">
+    <button data-mode="meter">측정 lux → 세팅</button>
+    <button data-mode="target">세팅 → 목표 lux</button>
+    <button data-mode="ratio">키·필 비율</button>
+  </nav>
+</div></header>
+
+<main class="band"><div class="wrap main">
+  <section class="out" id="out" aria-live="polite"></section>
+
+  <section class="ins">
+    <div class="f" data-modes="meter">
+      <label for="lux">측정한 조도</label>
+      <div class="row"><input id="lux" type="number" inputmode="decimal" min="0" step="any"><span class="u">lux</span></div>
+      <p class="hint">피사체 얼굴 위치에서, 키라이트만 켠 상태로 잰 값</p>
+    </div>
+
+    <div class="f" data-modes="meter">
+      <span class="lab2">무엇을 구할까요</span>
+      <div class="seg" data-k="solve"><button data-v="ap">조리개</button><button data-v="iso">ISO</button><button data-v="sh">셔터</button><button data-v="nd">ND</button></div>
+    </div>
+
+    <div class="f" data-modes="meter target">
+      <div class="labrow"><label for="ap">조리개</label>
+        <div class="seg sm" data-k="apT"><button data-v="f">f값</button><button data-v="T">T값</button></div></div>
+      <div class="st val" data-v="ap"><button class="b" data-step="ap" data-dir="-1" aria-label="조리개 값 내리기">−</button><input id="ap" type="number" inputmode="decimal" step="any"><button class="b" data-step="ap" data-dir="1" aria-label="조리개 값 올리기">+</button></div>
+    </div>
+
+    <div class="f" data-modes="meter target">
+      <label for="iso">ISO</label>
+      <div class="st val" data-v="iso"><button class="b" data-step="iso" data-dir="-1" aria-label="ISO 내리기">−</button><input id="iso" type="number" inputmode="numeric" step="any"><button class="b" data-step="iso" data-dir="1" aria-label="ISO 올리기">+</button></div>
+    </div>
+
+    <div class="f" data-modes="meter target">
+      <div class="labrow"><span class="lab2">셔터</span>
+        <div class="seg sm" data-k="shMode"><button data-v="speed">셔터속도</button><button data-v="angle">개각도</button></div></div>
+      <div class="st val" data-v="sh" data-sh="speed"><button class="b" data-step="den" data-dir="-1" aria-label="셔터 느리게">−</button><span class="pre">1/</span><input id="den" type="number" inputmode="decimal" step="any" aria-label="셔터속도 분모"><button class="b" data-step="den" data-dir="1" aria-label="셔터 빠르게">+</button></div>
+      <div class="st val" data-v="sh" data-sh="angle"><button class="b" data-step="angle" data-dir="-1" aria-label="개각도 줄이기">−</button><input id="angle" type="number" inputmode="decimal" step="any" aria-label="개각도"><span class="pre">°</span><button class="b" data-step="angle" data-dir="1" aria-label="개각도 늘리기">+</button></div>
+      <div data-sh="angle" class="f">
+        <label for="fps">프레임레이트</label>
+        <div class="st"><button class="b" data-step="fps" data-dir="-1" aria-label="프레임레이트 내리기">−</button><input id="fps" type="number" inputmode="decimal" step="any"><span class="pre">fps</span><button class="b" data-step="fps" data-dir="1" aria-label="프레임레이트 올리기">+</button></div>
+      </div>
+    </div>
+
+    <div class="f" data-modes="meter target">
+      <div class="labrow"><label for="nd">ND 필터</label>
+        <div class="seg sm" data-k="ndU"><button data-v="stop">스톱</button><button data-v="od">농도</button><button data-v="x">배수</button></div></div>
+      <div class="st val" data-v="nd"><button class="b" data-step="nd" data-dir="-1" aria-label="ND 줄이기">−</button><input id="nd" type="number" inputmode="decimal" step="any" min="0"><button class="b" data-step="nd" data-dir="1" aria-label="ND 늘리기">+</button></div>
+      <p class="hint" id="ndHint"></p>
+    </div>
+
+    <div class="f" data-modes="target">
+      <label for="meas">지금 측정한 조도 (선택)</label>
+      <div class="row"><input id="meas" type="number" inputmode="decimal" min="0" step="any" placeholder="비워두면 생략"><span class="u">lux</span></div>
+      <p class="hint">넣으면 목표까지 몇 스톱 차이인지 알려줘요</p>
+    </div>
+
+    <div class="f" data-modes="ratio">
+      <label for="key">키라이트 목표 조도</label>
+      <div class="row"><input id="key" type="number" inputmode="decimal" min="0" step="any"><span class="u">lux</span></div>
+      <button class="link" id="pull">‘세팅 → 목표 lux’ 결과 가져오기</button>
+    </div>
+
+    <div class="f" data-modes="ratio">
+      <span class="lab2">키:필 비율</span>
+      <div class="seg" data-k="ratio"><button data-v="1">2:1</button><button data-v="2">4:1</button><button data-v="3">8:1</button><button data-v="4">16:1</button></div>
+      <p class="hint">2:1 부드럽게 · 4:1 입체감 · 8:1 이상 드라마틱</p>
+    </div>
+
+    <details>
+      <summary>측정 설정</summary>
+      <div class="ins" style="padding-top:8px">
+        <div class="f">
+          <span class="lab2">노출계 상수 C</span>
+          <div class="seg" data-k="C"><button data-v="250">250 평판</button><button data-v="340">340 돔</button><button data-v="custom">직접 입력</button></div>
+          <div class="row" id="cRow"><input id="Ccustom" type="number" inputmode="decimal" step="any" aria-label="상수 직접 입력"></div>
+          <p class="hint">조도계(lux 표시)는 보통 250, 세코닉 돔 노출계는 약 340</p>
+        </div>
+        <div class="f">
+          <label for="cal">내 장비 보정 (스톱)</label>
+          <div class="st"><button class="b" data-step="cal" data-dir="-1" aria-label="보정 줄이기">−</button><input id="cal" type="number" inputmode="decimal" step="0.1"><button class="b" data-step="cal" data-dir="1" aria-label="보정 늘리기">+</button></div>
+          <p class="hint">계산대로 찍었는데 어둡게 나오면 +, 밝게 나오면 −. 필요한 lux가 그만큼 바뀌어요.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+</div></main>
+
+<footer class="band foot"><div class="wrap">
+  <p>공식: 필요 lux = C × N² ÷ (셔터시간 × ISO). 개각도는 셔터시간 = 개각도 ÷ 360 ÷ fps로 바꿔 계산해요.</p>
+  <p>T값은 렌즈 투과 손실까지 반영한 실제 밝기라 시네 렌즈는 T값으로 쓰세요. f값으로 고르면 투과 손실이 없다고 보고 계산해요.</p>
+  <p>ND 표기: 1스톱 = 농도 0.3 = ND2. 예를 들어 3스톱은 ND 0.9, ND8(빛 1/8)이에요. 가변 ND는 표기가 정확하지 않을 수 있으니 측정으로 확인하세요.</p>
+  <p>계산값은 근사치예요. 최종 확인은 카메라의 False Color나 웨이브폼으로 하세요.</p>
+</div></footer>
+
+<script>
+{
+const F=[1,1.1,1.2,1.4,1.6,1.8,2,2.2,2.5,2.8,3.2,3.5,4,4.5,5,5.6,6.3,7.1,8,9,10,11,13,14,16,18,20,22];
+const FULL=[1,1.4,2,2.8,4,5.6,8,11,16,22];
+const ISOS=[50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000,10000,12800,16000,20000,25600];
+const DEN=[4,8,15,24,25,30,40,48,50,60,80,100,120,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,4000,8000];
+const ANG=[11.25,22.5,45,90,144,172.8,180,270,360];
+const FPS=[23.976,24,25,29.97,30,48,50,59.94,60,120];
+const LISTS={ap:F,iso:ISOS,den:DEN,angle:ANG,fps:FPS};
+const DEF={mode:'meter',solve:'ap',lux:120,iso:800,ap:2.8,apT:'f',shMode:'speed',den:50,angle:180,fps:24,meas:'',key:120,ratio:2,C:'250',Ccustom:300,cal:0,nd:0,ndU:'stop'};
+let S={...DEF};
+try{const s=JSON.parse(localStorage.getItem('expcalc')||'null');if(s)S={...DEF,...s}}catch(e){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('expcalc',JSON.stringify(S))}catch(e){}};
+const log2=Math.log2;
+const r1=x=>Math.round(x*10)/10;
+const near=(l,v)=>l.reduce((a,b)=>Math.abs(Math.log(b/v))<Math.abs(Math.log(a/v))?b:a);
+const ok=v=>typeof v==='number'&&isFinite(v)&&v>0;
+const fN=n=>n<10?r1(n).toString():Math.round(n).toString();
+const pre=()=>S.apT==='T'?'T':'f/';
+const fT=t=>t>=0.5?r1(t)+'초':'1/'+r1(1/t);
+const fL=x=>x>=10000?(x/1000).toFixed(1)+'k':x<10?x.toFixed(1):Math.round(x).toLocaleString('ko-KR');
+const fX=x=>x<10?r1(x).toString():Math.round(x).toLocaleString('ko-KR');
+const K=()=>(S.C==='custom'?S.Ccustom:+S.C)*2**(S.cal||0);
+const ND=()=>S.nd>0?S.nd:0;
+const Ke=()=>K()*2**ND();
+const time=()=>S.shMode==='speed'?1/S.den:S.angle/360/S.fps;
+const toSt=v=>!ok(v)?0:S.ndU==='od'?v/0.3:S.ndU==='x'?Math.max(0,log2(v)):v;
+const fromSt=s=>S.ndU==='od'?Math.round(s*0.3*100)/100:S.ndU==='x'?r1(2**s):Math.round(s*100)/100;
+const ndName=s=>`${r1(s)}스톱 (농도 ${(s*0.3).toFixed(1)} · ND${fX(2**s)})`;
+const diffTxt=(d,std)=>Math.abs(d)<0.05?`표준값 <b>${std}</b>과 거의 같아요`:`표준값 <b>${std}</b>로 맞추면 ${d>0?'+':''}${d.toFixed(1)}스톱 ${d>0?'밝아져요':'어두워져요'}`;
+const cTxt=()=>`C=${S.C==='custom'?S.Ccustom:S.C}${S.cal?` · 보정 ${S.cal>0?'+':''}${S.cal}스톱`:''}`;
+
+function ring(N,iso,t,kk,nd){
+  const hi=near(FULL,N);
+  return `<div class="ring">${FULL.map(n=>`<div class="${n===hi?'on':''}"><b>${pre()}${n}</b><span>${fL(kk*n*n/(t*iso))}</span></div>`).join('')}</div>
+  <p class="ringcap">ISO ${Math.round(iso)} · ${fT(t)}${nd>0?` · ND ${r1(nd)}스톱`:' · ND 없음'} 기준, 조리개별 필요 lux</p>`;
+}
+function setup(N,iso,t,nd){
+  const sh=S.shMode==='angle'?`${(t*S.fps*360).toFixed(1)}° @${S.fps}fps (${fT(t)})`:fT(t);
+  return `${pre()}${fN(N)} · ISO ${Math.round(iso)} · ${sh}${nd>0?` · ND ${r1(nd)}스톱`:''}`;
+}
+function render(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
+  document.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(S[g.dataset.k]))));
+  document.querySelectorAll('[data-modes]').forEach(e=>e.hidden=!e.dataset.modes.split(' ').includes(S.mode));
+  document.querySelectorAll('.val').forEach(e=>e.hidden=S.mode==='meter'&&e.dataset.v===S.solve);
+  document.querySelectorAll('[data-sh]').forEach(e=>{if(e.dataset.sh!==S.shMode)e.hidden=true;else if(!e.classList.contains('val'))e.hidden=false});
+  $('cRow').hidden=S.C!=='custom';
+  $('ndHint').textContent=S.mode==='meter'&&S.solve==='nd'?'ND는 계산 결과로 나와요':ND()>0?'= '+ndName(ND()).replace(/[()]/g,'').replace(' 농도',' · 농도'):'안 쓰면 0';
+  const o=$('out'),k=K();let h='';
+  if(!ok(k)){o.innerHTML='<p>측정 설정의 상수를 확인해 주세요.</p>';return}
+  if(S.mode==='ratio'){
+    const tg=S.key,r=2**S.ratio;
+    if(!ok(tg)){o.innerHTML='<p class="lab">키라이트 목표 조도를 넣어주세요.</p>';return}
+    const fill=tg/r,comb=tg+fill,cs=log2(comb/tg);
+    h=`<div class="lab">필라이트 목표 (키:필 ${r}:1, ${S.ratio}스톱 아래)</div>
+    <div class="big">${fL(fill)}<small>lux</small></div>
+    <div class="sub">키라이트 ${fL(tg)} lux 기준</div>
+    <div class="rows">
+      <div class="bar"><span>키</span><i style="width:100%"></i><em>${fL(tg)} lx</em></div>
+      <div class="bar"><span>필</span><i class="f" style="width:${100/r}%"></i><em>${fL(fill)} lx</em></div>
+    </div>
+    <div class="rows">
+      <div class="alt">둘 다 켜면 밝은 쪽 얼굴은 약 <b>${fL(comb)} lux</b> (+${cs.toFixed(1)}스톱)가 돼요.${cs<0.2?' 차이가 작아서 그대로 써도 괜찮아요.':''}</div>
+      <div class="alt">합쳐서 정확히 ${fL(tg)} lux로 맞추려면 키 <b>${fL(tg*r/(r+1))}</b> · 필 <b>${fL(tg/(r+1))}</b> lux</div>
+    </div>`;
+    o.innerHTML=h;return;
+  }
+  let N=S.ap,iso=S.iso,t=time(),nd=ND(),ke=Ke();
+  if(S.mode==='meter'){
+    const lux=S.lux;
+    const need={ap:[lux,iso,t],iso:[lux,N,t],sh:[lux,N,iso],nd:[lux,N,iso,t]}[S.solve];
+    if(S.shMode==='angle'&&!ok(S.fps))need.push(0);
+    if(!need.every(ok)){o.innerHTML='<p class="lab">값을 모두 넣어주세요.</p>';return}
+    let label,big,chip='',warn='',extra='';
+    if(S.solve==='nd'){
+      const n=log2(lux*t*iso/(k*N*N));nd=Math.max(0,n);ke=k*2**nd;
+      label='필요한 ND';
+      if(n<-0.05){
+        big='0<small>스톱</small>';
+        warn=`ND 없이도 빛이 ${(-n).toFixed(1)}스톱 부족해요. 빛을 더하거나 ISO를 올리거나 조리개를 여세요.`;
+      }else if(n<0.15){
+        big='0<small>스톱</small>';chip='ND 없이 딱 맞아요';
+      }else{
+        big=r1(n)+'<small>스톱</small>';
+        const lo=Math.floor(n),hi=Math.ceil(n),th=Math.round(n*3)/3;
+        chip=`농도 ${(n*0.3).toFixed(2)} · 빛 1/${fX(2**n)}`;
+        extra=`<div class="rows">
+          ${hi-n>0.05?`<div class="alt">ND <b>${ndName(hi)}</b> → ${(hi-n).toFixed(1)}스톱 어두워져요</div>`:''}
+          ${lo>0&&n-lo>0.05?`<div class="alt">ND <b>${ndName(lo)}</b> → ${(n-lo).toFixed(1)}스톱 밝아져요</div>`:''}
+          ${Math.abs(n-Math.round(n))<=0.05?`<div class="alt">ND <b>${ndName(Math.round(n))}</b>면 딱 맞아요</div>`:''}
+          ${Math.abs(th-Math.round(th))>0.01&&Math.abs(th-n)<0.17?`<div class="alt">1/3스톱 단위 내장 ND라면 <b>${ndName(th)}</b></div>`:''}
+        </div>`;
+      }
+    }else if(S.solve==='ap'){
+      N=Math.sqrt(lux*t*iso/ke);const sd=near(F,N);
+      label='맞는 조리개';big=pre()+fN(N);chip=diffTxt(2*log2(N/sd),pre()+sd);
+      if(N<1)warn='f/1보다 밝아야 해요. 빛을 더하거나 ISO를 올리세요.';
+      if(N>22)warn=`f/22보다 조여야 해요. ND를 약 ${r1(nd+2*log2(N/16))}스톱으로 하면 f/16에 맞아요.`;
+    }else if(S.solve==='iso'){
+      iso=ke*N*N/(lux*t);const sd=near(ISOS,iso);
+      label='맞는 ISO';big=Math.round(iso).toLocaleString('ko-KR');chip=diffTxt(log2(sd/iso),'ISO '+sd);
+      if(iso>25600)warn='ISO가 너무 높아요. 빛을 더하거나 조리개를 여세요.';
+      if(iso<50)warn=`ISO 50보다 낮아야 해요. ND를 약 ${r1(nd+log2(100/iso))}스톱으로 하면 ISO 100에 맞아요.`;
+    }else{
+      t=ke*N*N/(lux*iso);
+      if(S.shMode==='angle'){
+        const a=t*S.fps*360,sd=near(ANG,a);
+        label=`맞는 개각도 (${S.fps}fps)`;big=a.toFixed(1)+'°';chip=diffTxt(log2(sd/a),sd+'°');
+        if(a>360)warn='360°를 넘어서 셔터로는 맞출 수 없어요. 빛을 더하거나 ND를 줄이세요.';
+        if(a<11.25)warn=`개각도가 너무 좁아요. ND를 약 ${r1(nd+log2(180/a))}스톱으로 하면 180°에 맞아요.`;
+      }else{
+        const sd=near(DEN,1/t);
+        label='맞는 셔터속도';big=fT(t);chip=diffTxt(log2((1/sd)/t),'1/'+sd);
+        if(t>1/24)warn='1/24초보다 느려서 영상에는 쓰기 어려워요. 빛을 더하거나 ND를 줄이세요.';
+      }
+    }
+    h=`<div class="lab">${label}</div><div class="big">${big}</div>
+    <div class="sub">${setup(N,iso,t,S.solve==='nd'?0:nd)}</div>
+    ${chip?`<span class="chip">${chip}</span>`:''}${warn?`<div class="warn">${warn}</div>`:''}${extra}
+    ${ring(N,iso,t,ke,nd)}
+    <div class="formula">측정 ${fL(lux)} lux${nd>0&&S.solve!=='nd'?` → ND 통과 후 ${fL(lux/2**nd)} lux`:''} · ${cTxt()}</div>`;
+  }else{
+    if(![N,iso,t].every(ok)){o.innerHTML='<p class="lab">값을 모두 넣어주세요.</p>';return}
+    const E=ke*N*N/(t*iso);let m='';
+    if(ok(S.meas)){
+      const d=log2(S.meas/E),right=nd+d,ms=`측정값 ${fL(S.meas)} lux${nd>0?`, ND ${r1(nd)}스톱 기준`:''}`;
+      m=Math.abs(d)<0.1?`<div class="alt" style="margin-top:14px">${ms}: 목표와 거의 맞아요.${nd>0?' 지금 ND가 맞아요.':''}</div>`
+      :d>0?`<div class="alt" style="margin-top:14px">${ms}: <b>${d.toFixed(1)}스톱 밝아요.</b> 키 출력을 지금의 약 <b>${Math.round(100/2**d)}%</b>로 낮추거나, 맞는 ND는 <b>${ndName(right)}</b>예요.</div>`
+      :`<div class="alt" style="margin-top:14px">${ms}: <b>${(-d).toFixed(1)}스톱 어두워요.</b> ${right>0.05?`ND를 <b>${ndName(right)}</b>로 줄이거나, `:nd>0?'ND를 빼도 부족해요. ':''}빛을 <b>${(2**-d).toFixed(1)}배</b>로 올리거나 조명을 지금 거리의 약 <b>${(1/Math.sqrt(2**-d)).toFixed(2)}배</b>로 가까이 두세요.</div>`;
+    }
+    h=`<div class="lab">키라이트 목표 조도${nd>0?' (ND 앞, 피사체에서 잰 값)':''}</div><div class="big">${fL(E)}<small>lux</small></div>
+    <div class="sub">${setup(N,iso,t,nd)} · ${(E/10.764).toFixed(1)} fc</div>${m}
+    ${ring(N,iso,t,ke,nd)}
+    <div class="formula">${S.C==='custom'?S.Ccustom:S.C}${S.cal?` × 2^${S.cal}`:''}${nd>0?` × 2^${r1(nd)}(ND)`:''} × ${fN(N)}² ÷ (${fT(t)} × ${Math.round(iso)}) = ${fL(E)} lux</div>`;
+  }
+  o.innerHTML=h;
+}
+const IDS=['lux','iso','ap','den','angle','fps','meas','key','Ccustom','cal'];
+const fill=()=>{IDS.forEach(id=>{$(id).value=S[id]===''?'':S[id]});$('nd').value=fromSt(S.nd)};
+IDS.forEach(id=>$(id).addEventListener('input',e=>{const v=e.target.value;S[id]=v===''?'':parseFloat(v);if(id==='cal'&&!isFinite(S.cal))S.cal=0;save();render()}));
+$('nd').addEventListener('input',e=>{S.nd=toSt(parseFloat(e.target.value));save();render()});
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-mode]');if(m){S.mode=m.dataset.mode;save();render();return}
+  const sb=e.target.closest('.seg[data-k] button');if(sb){const k=sb.parentElement.dataset.k;S[k]=k==='ratio'?+sb.dataset.v:sb.dataset.v;if(k==='ndU')$('nd').value=fromSt(S.nd);save();render();return}
+  const st=e.target.closest('[data-step]');
+  if(st){const k=st.dataset.step,d=+st.dataset.dir;
+    if(k==='nd'){const inc=S.ndU==='x'?1:1/3;S.nd=Math.max(0,Math.round(((+S.nd||0)+d*inc)*3)/3);$('nd').value=fromSt(S.nd);save();render();return}
+    if(k==='cal'){S.cal=Math.round(((+S.cal||0)+d*0.1)*10)/10}
+    else{const l=LISTS[k],v=+S[k]||l[0];
+      const c=d>0?l.find(x=>x>v*1.001):[...l].reverse().find(x=>x<v*0.999);if(c)S[k]=c}
+    $(k).value=S[k];save();render();return}
+});
+$('pull').addEventListener('click',()=>{const t=time(),k=Ke();if([S.ap,S.iso,t,k].every(ok)){S.key=Math.round(k*S.ap*S.ap/(t*S.iso));$('key').value=S.key;save();render()}});
+fill();render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
