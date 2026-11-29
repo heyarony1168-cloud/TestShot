@@ -260,6 +260,14 @@ const CAMS={
   {n:'7K 3:2 Open Gate',r:'6960×4640',w:35.9,h:23.9,a:1},{n:'7K DCI 17:9',r:'6960×3672',w:35.9,h:18.94,a:1},
   {n:'4K DCI (7K 오버샘플)',r:'4096×2160',w:35.9,h:18.94,a:1},{n:'4K UHD',r:'3840×2160',w:33.7,h:18.97,a:1},
   {n:'2K 180p (1.13x 크롭)',r:'2048×1080',w:31.9,h:16.82,a:1},{n:'4K UHD 1.6x 크롭',r:'3840×2160',w:22.5,h:12.66,a:1}]},
+ eterna55:{name:'FUJIFILM GFX ETERNA 55',s:'ETERNA',codecs:['ProRes 422 HQ','ProRes 422','ProRes 422 LT','H.265 All-Intra','H.265 Long GOP','H.264'],modes:[
+  {n:'GF 4K 4:3 Open Gate',r:'3840×2880',w:43.63,h:32.71},{n:'GF Cine 5.8K 2.39:1',r:'5824×2436',w:43.8,h:18.32},
+  {n:'GF DCI 4K 17:9',r:'4096×2160',w:43.63,h:23.01},{n:'GF 4K 16:9',r:'3840×2160',w:43.63,h:24.55},
+  {n:'GF DCI 8K 17:9',r:'8192×4320',w:30.8,h:16.24},{n:'GF 8K 16:9',r:'7680×4320',w:28.88,h:16.24},
+  {n:'Premista 5.4K 17:9',r:'5440×2868',w:40.91,h:21.57},{n:'Premista DCI 4K 17:9',r:'4096×2160',w:40.27,h:21.23},{n:'Premista 4K 16:9',r:'3840×2160',w:40.27,h:22.65},
+  {n:'35mm 4.8K 3:2',r:'4776×3184',w:35.92,h:23.94},{n:'35mm 4.8K 16:9',r:'4776×2688',w:35.92,h:20.21},
+  {n:'35mm DCI 4K 17:9',r:'4096×2160',w:35.92,h:18.95},{n:'35mm DCI 8K 17:9',r:'8192×4320',w:30.8,h:16.24},
+  {n:'Super35 6.3K 16:9',r:'6382×3590',w:24.0,h:13.5},{n:'Super35 DCI 4K 17:9',r:'4096×2160',w:24.0,h:12.66},{n:'Super35 4K 16:9',r:'3840×2160',w:24.0,h:13.5}]},
  pyxis6k:{name:'Blackmagic PYXIS 6K',s:'PYXIS 6K',codecs:['BRAW Q0','BRAW Q5','BRAW 3:1','BRAW 5:1','BRAW 8:1','BRAW 12:1'],modes:[
   {n:'6K 3:2 Open Gate',r:'6048×4032',w:36.0,h:24.0},{n:'6K 6:5 아나모픽',r:'4832×4032',w:28.76,h:24.0,a:1},
   {n:'6K 16:9',r:'6048×3408',w:36.0,h:20.28,a:1},{n:'6K DCI 17:9',r:'6048×3200',w:36.0,h:19.05,a:1},
@@ -322,7 +330,7 @@ function srcSize(){if(src==='live')return[V.videoWidth,V.videoHeight];if(src==='
 function osd(){
   const m=mode(),c=cam();
   $('f-cam').textContent=c.s;$('f-mode').textContent=m.n.replace(/ \(.*\)/,'');
-  $('f-codec').textContent=(c.codecs[P.codec]||c.codecs[0]).replace('REDCODE ','R ').replace('Cinema RAW Light ','CRM ');$('f-fps').textContent=ok(P.fps)?P.fps:24;
+  $('f-codec').textContent=(c.codecs[P.codec]||c.codecs[0]).replace('REDCODE ','R ').replace('Cinema RAW Light ','CRM ').replace('ProRes ','PR ');$('f-fps').textContent=ok(P.fps)?P.fps:24;
   const tt=$('f-title');tt.textContent='';const sp=document.createElement('span');if(P.title)sp.textContent=P.title;else{sp.textContent='작품 제목 입력';sp.className='ph'}tt.append(sp);
   $('f-dev').textContent=model()[0].replace(/ \/.*$/,'')+' ▾';
   const st=[P.sc&&'S'+P.sc,P.cut&&'C'+P.cut].filter(Boolean).join(' ');$('f-scene').textContent=st||'S#';
@@ -465,13 +473,13 @@ $('pick').addEventListener('change',e=>{
 
 /* ---------- look: log curves, gamut, LUT (WebGL) ---------- */
 const LOGS={logc3:{n:'ARRI LogC3',id:0,g:'awg3'},logc4:{n:'ARRI LogC4',id:1,g:'awg4'},slog3:{n:'S-Log3',id:2,g:'sg3c'},l3g10:{n:'RED Log3G10',id:3,g:'rwg'},
- clog2:{n:'Canon Log 2',id:4,g:'cg'},clog3:{n:'Canon Log 3',id:5,g:'cg'},bmd5:{n:'BMD Film Gen5',id:6,g:'bmd5'},dlog:{n:'DJI D-Log',id:7,g:'dg'}};
+ clog2:{n:'Canon Log 2',id:4,g:'cg'},clog3:{n:'Canon Log 3',id:5,g:'cg'},bmd5:{n:'BMD Film Gen5',id:6,g:'bmd5'},dlog:{n:'DJI D-Log',id:7,g:'dg'},flog2:{n:'F-Log2',id:9,g:'fg'},flog:{n:'F-Log',id:8,g:'fg'}};
 const CAMLOG={komodo:['l3g10'],minilf:['logc3'],mini:['logc3'],venice:['slog3'],venice2:['slog3'],burano:['slog3'],fx6:['slog3'],fx5:['slog3'],fx3:['slog3'],fx30:['slog3'],
- c50:['clog2','clog3'],r6v:['clog2','clog3'],pyxis6k:['bmd5'],pyxis12k:['bmd5'],ronin4d:['dlog']};
+ c50:['clog2','clog3'],r6v:['clog2','clog3'],pyxis6k:['bmd5'],pyxis12k:['bmd5'],ronin4d:['dlog'],eterna55:['flog2','flog']};
 const LUTHINT={komodo:'RED IPP2 출력 변환 LUT (RWG/Log3G10 → Rec.709)',minilf:'ARRI LogC3 → Rec.709 LUT',mini:'ARRI LogC3 → Rec.709 LUT',venice:'Sony S-Log3/S-Gamut3.Cine → s709 또는 709 LUT',venice2:'Sony S-Log3 → s709 LUT',burano:'Sony S-Log3 → s709 LUT',fx6:'Sony S-Log3 → s709 / 709 LUT',fx5:'Sony S-Log3 → s709 / 709 LUT',fx3:'Sony S-Log3 → s709 / 709 LUT',fx30:'Sony S-Log3 → s709 / 709 LUT',
- c50:'Canon Log 2/3 → BT.709 LUT',r6v:'Canon Log 2/3 → BT.709 LUT',pyxis6k:'Blackmagic Film Gen5 → Video(Rec.709) LUT',pyxis12k:'Blackmagic Film Gen5 → Video(Rec.709) LUT',ronin4d:'DJI D-Log → Rec.709 LUT'};
+ c50:'Canon Log 2/3 → BT.709 LUT',r6v:'Canon Log 2/3 → BT.709 LUT',pyxis6k:'Blackmagic Film Gen5 → Video(Rec.709) LUT',pyxis12k:'Blackmagic Film Gen5 → Video(Rec.709) LUT',ronin4d:'DJI D-Log → Rec.709 LUT',eterna55:'FUJIFILM F-Log2 → BT.709 LUT (F-Gamut)'};
 const PRIM={r709:[.64,.33,.30,.60,.15,.06],awg3:[.684,.313,.221,.848,.0861,-.102],awg4:[.7347,.2653,.1424,.8576,.0991,-.0308],sg3c:[.766,.275,.225,.800,.089,-.087],
- rwg:[.780308,.304253,.121595,1.493994,.095612,-.084589],cg:[.74,.27,.17,1.14,.08,-.10],bmd5:[.7177,.3171,.2280,.8616,.1006,-.0820],dg:[.71,.31,.21,.88,.09,-.08]};
+ rwg:[.780308,.304253,.121595,1.493994,.095612,-.084589],cg:[.74,.27,.17,1.14,.08,-.10],bmd5:[.7177,.3171,.2280,.8616,.1006,-.0820],dg:[.71,.31,.21,.88,.09,-.08],fg:[.708,.292,.170,.797,.131,.046]};
 function inv3(m){const[a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det=a*A+b*B+c*C;
  return[A/det,-(b*i-c*h)/det,(b*f-c*e)/det,B/det,(a*i-c*g)/det,-(a*f-c*d)/det,C/det,-(a*h-b*g)/det,(a*e-b*d)/det]}
 function mul3(m,n){const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r[i*3+j]=m[i*3]*n[j]+m[i*3+1]*n[3+j]+m[i*3+2]*n[6+j];return r}
@@ -492,6 +500,8 @@ float enc(float x){
  if(C==4){float y=x/0.9;return y<0.0?-0.24136077*lg(-y*87.09937546+1.0)+0.092864125:0.24136077*lg(y*87.09937546+1.0)+0.092864125;}
  if(C==5){float y=x/0.9;if(y<-0.014)return -0.36726845*lg(-y*14.98325+1.0)+0.12240537;if(y<=0.014)return 1.9754798*y+0.12512219;return 0.36726845*lg(y*14.98325+1.0)+0.12783901;}
  if(C==6){return x<0.005?8.283605932*x+0.092465753:0.086928761*log(x+0.005494072)+0.530013339;}
+ if(C==8){return x>=0.00089?0.344676*lg(0.555556*x+0.009468)+0.790453:8.735631*x+0.092864;}
+ if(C==9){return x>=0.000889?0.245281*lg(5.555556*x+0.064829)+0.384316:8.799461*x+0.092864;}
  return x<=0.0078?6.025*x+0.0929:lg(x*0.9892+0.0108)*0.256663+0.584555;}
 vec3 lut(vec3 c){c=clamp(c,0.0,1.0);vec3 s=c*(N-1.0);float b0=floor(s.b);float b1=min(b0+1.0,N-1.0);float fb=s.b-b0;
  vec2 u0=vec2((s.r+0.5+b0*N)/(N*N),(s.g+0.5)/N);vec2 u1=vec2((s.r+0.5+b1*N)/(N*N),(s.g+0.5)/N);return mix(texture2D(L,u0).rgb,texture2D(L,u1).rgb,fb);}
